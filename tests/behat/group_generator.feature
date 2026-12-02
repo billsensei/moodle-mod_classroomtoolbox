@@ -85,3 +85,14 @@ Feature: Split people into random groups
     And I wait until the page is ready
     Then the field "Amount" matches value "2"
     And the field "People per group" matches value "1"
+
+  @javascript
+  Scenario: The names panel can be hidden once groups exist
+    Given I am on the "Groupie" "classroomtoolbox activity" page logged in as teacher1
+    Then "Hide names" "button" should not be visible
+    When I press "Generate groups"
+    And I press "Hide names"
+    Then "[data-region='groupgen-side']" "css_element" should not be visible
+    And I should see "Group 1" in the "[data-region='groupgen-result']" "css_element"
+    When I press "Show names"
+    Then "[data-region='groupgen-side']" "css_element" should be visible

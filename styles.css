@@ -260,3 +260,12 @@
 .mod_classroomtoolbox-narrow-input {
     width: 6rem;
 }
+
+/* With the names panel hidden, the remaining columns share the whole row. */
+@media (min-width: 992px) {
+    .mod_classroomtoolbox-sidehidden > [class*="col-lg-"] {
+        flex: 1 1 0;
+        width: auto;
+        max-width: 100%;
+    }
+}

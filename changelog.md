@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 - 2026-12-02
+
+- Hide names button: on the Name wheel tab, and on the Groups tab once groups are generated, the names panel can be hidden so the wheel or the groups use the whole width of the screen, and shown again.
+
 ## 0.12.3 - 2026-11-23
 
 - Documentation only: new screenshots of every tool, README requirements and support sections; release zips leave out the CI folder.

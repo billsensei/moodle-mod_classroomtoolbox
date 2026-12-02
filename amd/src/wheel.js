@@ -132,6 +132,8 @@ export const init = (config) => {
     const addButton = root.querySelector('[data-action="wheel-add"]');
     const resplitButton = root.querySelector('[data-action="wheel-resplit"]');
     const removeSecondButton = root.querySelector('[data-action="wheel-removesecond"]');
+    const sideCol = root.querySelector('[data-region="wheel-side"]');
+    const toggleNamesButton = root.querySelector('[data-action="wheel-togglenames"]');
     const spinBothButton = root.querySelector('[data-action="wheel-spinboth"]');
     const units = [];
     // What the winner dialog is showing: [wheel, index it stopped on] for one wheel, or for both wheels (a pair).
@@ -571,6 +573,16 @@ export const init = (config) => {
         units[0].announce(extra.removedsecond);
         window.dispatchEvent(new Event('resize'));
     };
+
+    // Hide or show the names panel so the wheels can use the whole width of the screen.
+    toggleNamesButton.addEventListener('click', () => {
+        const hide = !sideCol.hidden;
+        sideCol.hidden = hide;
+        root.classList.toggle('mod_classroomtoolbox-sidehidden', hide);
+        toggleNamesButton.textContent = hide ? strings.shownames : strings.hidenames;
+        toggleNamesButton.setAttribute('aria-expanded', hide ? 'false' : 'true');
+        window.dispatchEvent(new Event('resize'));
+    });
 
     addButton.addEventListener('click', addSecondWheel);
     removeSecondButton.addEventListener('click', removeSecondWheel);

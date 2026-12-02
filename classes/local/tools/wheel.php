@@ -57,6 +57,8 @@ class wheel implements tool_interface {
             'entriescount' => get_string('entriescount', 'mod_classroomtoolbox'),
             'removed' => get_string('removedannounce', 'mod_classroomtoolbox'),
             'groupchanged' => get_string('groupchanged', 'mod_classroomtoolbox'),
+            'hidenames' => get_string('hidenames', 'mod_classroomtoolbox'),
+            'shownames' => get_string('shownames', 'mod_classroomtoolbox'),
         ];
         $PAGE->requires->js_call_amd('mod_classroomtoolbox/wheel', 'init', [[
             'names' => $entries,

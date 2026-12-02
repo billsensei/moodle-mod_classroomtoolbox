@@ -54,6 +54,8 @@ class groups implements tool_interface {
                 'groupgen_generated' => get_string('groupgen_generated', 'mod_classroomtoolbox'),
                 'groupgen_copied' => get_string('groupgen_copied', 'mod_classroomtoolbox'),
                 'groupgen_copyfailed' => get_string('groupgen_copyfailed', 'mod_classroomtoolbox'),
+                'hidenames' => get_string('hidenames', 'mod_classroomtoolbox'),
+                'shownames' => get_string('shownames', 'mod_classroomtoolbox'),
             ],
         ]]);
         return $html;

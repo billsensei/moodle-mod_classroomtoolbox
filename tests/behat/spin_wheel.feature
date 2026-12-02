@@ -110,3 +110,11 @@ Feature: Spin the name wheel
     Then the field "Sound" matches value ""
     When I click on "Sound" "checkbox"
     Then the field "Sound" matches value "1"
+
+  @javascript
+  Scenario: The names panel can be hidden and shown again
+    Given I am on the "Pick one" "classroomtoolbox activity" page logged in as teacher1
+    When I press "Hide names"
+    Then "[data-region='wheel-side']" "css_element" should not be visible
+    When I press "Show names"
+    Then "[data-region='wheel-side']" "css_element" should be visible

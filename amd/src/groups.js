@@ -91,7 +91,17 @@ export const init = (config) => {
     const amountEl = root.querySelector('[data-region="groupgen-amount"]');
     const resultEl = root.querySelector('[data-region="groupgen-result"]');
     const liveEl = root.querySelector('[data-region="groupgen-live"]');
+    const sideEl = root.querySelector('[data-region="groupgen-side"]');
+    const toggleButton = root.querySelector('[data-action="groupgen-toggle"]');
     let lastGroups = [];
+
+    // Hide or show the names panel so the groups can use the whole width of the screen.
+    const setNamesHidden = (hide) => {
+        sideEl.hidden = hide;
+        root.classList.toggle('mod_classroomtoolbox-sidehidden', hide);
+        toggleButton.textContent = hide ? strings.shownames : strings.hidenames;
+        toggleButton.setAttribute('aria-expanded', hide ? 'false' : 'true');
+    };
 
     // Settings from last time: the amount, how it is counted and which groups were ticked.
     const saveSettings = () => {
@@ -137,6 +147,8 @@ export const init = (config) => {
     const reset = () => {
         textarea.value = derive().join('\n');
         updateCount();
+        setNamesHidden(false);
+        toggleButton.hidden = lastGroups.length === 0;
     };
 
     const render = () => {
@@ -180,6 +192,7 @@ export const init = (config) => {
         const mode = root.querySelector('input[type="radio"]:checked').value;
         lastGroups = partition(names, mode, parseInt(amountEl.value, 10));
         render();
+        toggleButton.hidden = false;
         announce(fill(strings.groupgen_generated, lastGroups.length));
     };
 
@@ -240,6 +253,7 @@ export const init = (config) => {
         root.querySelector('[data-action="groupgen-none"]').addEventListener('click', () => setAll(false));
     }
 
+    toggleButton.addEventListener('click', () => setNamesHidden(!sideEl.hidden));
     textarea.addEventListener('input', updateCount);
     root.querySelector('[data-action="groupgen-generate"]').addEventListener('click', generate);
     root.querySelector('[data-action="groupgen-copy"]').addEventListener('click', copy);

@@ -30,7 +30,7 @@
     }
 }}
 <div class="mod_classroomtoolbox-groupgen row mx-0" data-region="groups">
-    <div class="col-lg-4 mb-3">
+    <div class="col-lg-4 mb-3" data-region="groupgen-side">
         <div class="card">
             <div class="card-body">
                 {{#hasgroups}}
@@ -70,6 +70,8 @@
         </div>
     </div>
     <div class="col-lg-8">
+        <button type="button" class="btn btn-outline-secondary btn-sm mb-3" data-action="groupgen-toggle"
+            aria-expanded="true" hidden>{{#str}} hidenames, mod_classroomtoolbox {{/str}}</button>
         <h2 class="visually-hidden">{{#str}} groupgen_result, mod_classroomtoolbox {{/str}}</h2>
         <div class="mod_classroomtoolbox-groupgen-result" data-region="groupgen-result"></div>
         <div class="visually-hidden" role="status" aria-live="polite" data-region="groupgen-live"></div>
