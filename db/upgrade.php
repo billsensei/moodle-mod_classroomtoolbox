@@ -201,5 +201,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122024, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122025) {
+        // No schema change: the lap list in the stopwatch template.
+        upgrade_mod_savepoint(true, 2026122025, 'classroomtoolbox');
+    }
+
     return true;
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.1 - 2026-12-02
+
+- Stopwatch: the lap list no longer shows an automatic number in front of each lap's own name. Newest lap first, each row reads "Lap 3", "Lap 2", "Lap 1" (it showed "1. Lap 3").
+
 ## 0.14.0 - 2026-12-02
 
 - New activity setting "Participant names": use each participant's first and last name, just the first name, or just the last name on the wheel, in the groups and in the scoreboard suggestions. Two participants who share a first (or last) name both stay on the list. A participant with no first or last name falls back to the whole name. Saved in backups; default is the whole name.

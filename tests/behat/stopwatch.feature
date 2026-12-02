@@ -31,3 +31,14 @@ Feature: Stopwatch
     When I press "Reset stopwatch"
     Then I should see "00:00.00" in the "[data-region='sw-display']" "css_element"
     And "[data-region='sw-laps-wrap']" "css_element" should not be visible
+
+  Scenario: Laps are listed newest first and each row is named once
+    Given I am on the "Watch" "classroomtoolbox activity" page logged in as teacher1
+    When I press "Start stopwatch"
+    And I press "Lap"
+    And I wait "1" seconds
+    And I press "Lap"
+    Then I should see "Lap 2" in the "[data-region='sw-laps'] li:first-child" "css_element"
+    And I should see "Lap 1" in the "[data-region='sw-laps'] li:last-child" "css_element"
+    # A row that also carried an automatic list number would read "1. Lap 2".
+    And "[data-region='sw-laps'].list-group-numbered" "css_element" should not exist
