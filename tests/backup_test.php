@@ -119,4 +119,41 @@ final class backup_test extends \advanced_testcase {
         $this->assertNotEquals($wheel->id, $copy->id);
         $this->assertCount(CLASSROOMTOOLBOX_MAX_NAMES, explode("\n", $copy->names));
     }
+
+    /**
+     * A backup with too many, repeated, empty or out-of-range scoreboard rows is restored within the usual limits.
+     */
+    public function test_restore_limits_the_scoreboard(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = self::getDataGenerator()->create_course();
+        $wheel = self::getDataGenerator()->create_module('classroomtoolbox', ['course' => $course->id]);
+        // Written straight to the table, as a hand-edited backup would be.
+        $rows = [];
+        for ($i = 1; $i <= \mod_classroomtoolbox\local\scores::MAX_ENTRIES + 30; $i++) {
+            $rows[] = 'Team ' . $i;
+        }
+        array_splice($rows, 1, 0, ['TEAM 1', 'team 1', '<b></b>']);
+        foreach ($rows as $i => $label) {
+            $DB->insert_record('classroomtoolbox_scores', (object) [
+                'toolboxid' => $wheel->id, 'label' => $label, 'score' => $i === 0 ? 99999999 : 1, 'sortorder' => $i,
+                'timecreated' => 1, 'timemodified' => 1,
+            ]);
+        }
+        $DB->set_field('classroomtoolbox', 'usenrolled', 5, ['id' => $wheel->id]);
+        $cm = get_coursemodule_from_instance('classroomtoolbox', $wheel->id, $course->id);
+
+        $this->duplicate_activity($course, $cm->id);
+        $records = $DB->get_records('classroomtoolbox', ['course' => $course->id], 'id');
+        $copy = end($records);
+        $this->assertNotEquals($wheel->id, $copy->id);
+        $this->assertEquals(1, $copy->usenrolled);
+        $copied = \mod_classroomtoolbox\local\scores::get_all($copy->id);
+        $this->assertCount(\mod_classroomtoolbox\local\scores::MAX_ENTRIES, $copied);
+        $labels = array_column($copied, 'label');
+        $this->assertSame(count($labels), count(array_unique(array_map('mb_strtolower', $labels))), 'No repeated names');
+        $this->assertNotContains('', $labels);
+        $this->assertSame(\mod_classroomtoolbox\local\scores::LIMIT, max(array_column($copied, 'score')));
+    }
 }

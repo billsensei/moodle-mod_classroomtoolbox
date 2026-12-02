@@ -154,6 +154,19 @@ final class participants_test extends \advanced_testcase {
     }
 
     /**
+     * Group names go to scripts that show them as text, so they must not be HTML-escaped (an "&" stays an "&").
+     */
+    public function test_group_names_are_plain_text(): void {
+        $this->resetAfterTest();
+        [$course, $cm, $row, $context, $students] = $this->setup_course(['groupmode' => VISIBLEGROUPS]);
+        $group = self::getDataGenerator()->create_group(['courseid' => $course->id, 'name' => 'Tom & Jerry']);
+        self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $students[0]->id]);
+        $this->setAdminUser();
+        [, $groups] = $this->entries($cm, $row, $context);
+        $this->assertContains('Tom & Jerry', array_column($groups, 'name'));
+    }
+
+    /**
      * Narrowing the loaded columns must not break display names: the site's name format decides which fields are needed.
      */
     public function test_name_formats(): void {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.1 - 2026-12-02
+
+- Group names containing &, < or quotes now show as typed (they were shown HTML-escaped, e.g. "Tom &amp; Jerry") in the wheel and groups choosers and when added to the scoreboard.
+- Restoring a backup applies the scoreboard limits: at most 100 entries, no repeated or empty names; the "use enrolled" setting is limited to 0 or 1.
+- Code comments say why the scoreboard names and timer presets are read as raw text (they are cleaned and validated afterwards).
+
 ## 0.13.0 - 2026-12-02
 
 - Hide names button: on the Name wheel tab, and on the Groups tab once groups are generated, the names panel can be hidden so the wheel or the groups use the whole width of the screen, and shown again.

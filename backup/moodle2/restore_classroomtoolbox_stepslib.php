@@ -58,6 +58,7 @@ class restore_classroomtoolbox_activity_structure_step extends restore_activity_
 
         $data = (object) $data;
         $data->course = $this->get_courseid();
+        $data->usenrolled = empty($data->usenrolled) ? 0 : 1;
         $data->colorscheme = classroomtoolbox_clean_color_scheme($data->colorscheme ?? null);
         $data->names = classroomtoolbox_clean_names($data->names ?? '');
         $data->timerpresets = classroomtoolbox_clean_timer_presets($data->timerpresets ?? null);
@@ -81,7 +82,16 @@ class restore_classroomtoolbox_activity_structure_step extends restore_activity_
         $data->label = \mod_classroomtoolbox\local\scores::clean_label((string) $data->label);
         $limit = \mod_classroomtoolbox\local\scores::LIMIT;
         $data->score = max(-$limit, min($limit, (int) $data->score));
-        if ($data->label !== '') {
+        // Same limits as adding entries by hand: no empty or repeated names, and no more than the maximum.
+        $taken = array_map(
+            fn($label) => \core_text::strtolower($label),
+            $DB->get_fieldset_select('classroomtoolbox_scores', 'label', 'toolboxid = ?', [$data->toolboxid])
+        );
+        if (
+            $data->label !== ''
+            && count($taken) < \mod_classroomtoolbox\local\scores::MAX_ENTRIES
+            && !in_array(\core_text::strtolower($data->label), $taken, true)
+        ) {
             $DB->insert_record('classroomtoolbox_scores', $data);
         }
     }

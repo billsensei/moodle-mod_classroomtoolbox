@@ -101,8 +101,9 @@ class participants {
                     $count++;
                 }
             }
+            // Plain text (not HTML-escaped): the scripts show it with textContent, so "&amp;" would appear as typed.
             $groups[] = ['id' => (int) $group->id,
-                'name' => format_string($group->name, true, ['context' => $context]), 'count' => $count];
+                'name' => format_string($group->name, true, ['context' => $context, 'escape' => false]), 'count' => $count];
         }
         $ungrouped = array_diff_key($users, $membership);
         if ($restricted) {

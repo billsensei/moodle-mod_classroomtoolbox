@@ -38,6 +38,7 @@ class update_score extends scores_base {
         return new external_function_parameters([
             'toolboxid' => new external_value(PARAM_INT, 'Classroom Toolbox instance id'),
             'id' => new external_value(PARAM_INT, 'Entry id'),
+            // PARAM_RAW on purpose: scores::clean_label() strips tags and limits the length before anything is stored.
             'label' => new external_value(
                 PARAM_RAW,
                 'New name (plain text; tags are removed); leave out to keep it',

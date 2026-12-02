@@ -77,6 +77,7 @@ class mod_classroomtoolbox_mod_form extends moodleform_mod {
 
         $mform->addElement('header', 'timerhdr', get_string('timersettings', 'mod_classroomtoolbox'));
         $mform->addElement('text', 'timerpresets', get_string('timerpresets', 'mod_classroomtoolbox'), ['size' => 30]);
+        // Raw on purpose: validation() accepts only up to 8 numbers from 0.1 to 180, and saving stores them re-formatted.
         $mform->setType('timerpresets', PARAM_RAW_TRIMMED);
         $mform->setDefault('timerpresets', '1,3,5,10');
         $mform->addHelpButton('timerpresets', 'timerpresets', 'mod_classroomtoolbox');

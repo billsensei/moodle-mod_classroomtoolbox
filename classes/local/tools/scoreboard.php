@@ -92,7 +92,8 @@ class scoreboard implements tool_interface {
         $userid = $restricted ? $USER->id : 0;
         $groups = [];
         foreach (groups_get_all_groups($cm->course, $userid, $cm->groupingid, 'g.id, g.name', false, true) as $group) {
-            $groups[] = format_string($group->name, true, ['context' => $context]);
+            // Plain text: the scoreboard script shows it with textContent and it is stored as a label.
+            $groups[] = format_string($group->name, true, ['context' => $context, 'escape' => false]);
         }
         return ['participants' => array_column($entries, 'name'), 'groups' => $groups];
     }

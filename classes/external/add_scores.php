@@ -38,6 +38,7 @@ class add_scores extends scores_base {
         return new external_function_parameters([
             'toolboxid' => new external_value(PARAM_INT, 'Classroom Toolbox instance id'),
             'labels' => new external_multiple_structure(
+                // PARAM_RAW on purpose: scores::clean_label() strips tags and limits the length before anything is stored.
                 new external_value(PARAM_RAW, 'Team or person name (plain text; tags are removed)'),
                 'Names to add'
             ),
