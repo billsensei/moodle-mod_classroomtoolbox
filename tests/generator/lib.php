@@ -41,7 +41,7 @@ class mod_classroomtoolbox_generator extends testing_module_generator {
      */
     public function create_instance($record = null, ?array $options = null) {
         $record = (object) (array) $record;
-        $defaults = ['usenrolled' => 1, 'colorscheme' => 'classic', 'names' => '', 'tools' => 'wheel'];
+        $defaults = ['usenrolled' => 1, 'nameformat' => 'full', 'colorscheme' => 'classic', 'names' => '', 'tools' => 'wheel'];
         foreach ($defaults as $name => $value) {
             if (!isset($record->$name)) {
                 $record->$name = $value;

@@ -88,11 +88,41 @@
     }
 }
 
-/* Shell: full screen. */
-.mod_classroomtoolbox:fullscreen {
+/* Shell: full screen. The tool fills the whole screen and its parts grow to match (class set by the shell script). */
+.mod_classroomtoolbox-full {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
     padding: 1.5rem;
     overflow: auto;
     background: var(--bs-body-bg, #fff);
+}
+
+.mod_classroomtoolbox-full > [data-region="tool-panel"]:not([hidden]) {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* The wheel is as big as the screen allows: the height left under the tab bar and the buttons, or the column width. */
+.mod_classroomtoolbox-full .mod_classroomtoolbox-wheel-stage {
+    /* stylelint-disable-next-line csstree/validator -- min() and clamp() are valid CSS; the linter does not know them. */
+    max-width: min(100%, calc(100vh - 17rem));
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-groupgen-result {
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    font-size: 1.5rem;
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-laps {
+    max-width: 48rem;
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-counter-button {
+    min-width: 7rem;
+    font-size: 3rem;
 }
 
 /* Big numbers shared by the stopwatch, timer and counter. */
@@ -125,6 +155,22 @@
     .mod_classroomtoolbox-timer-card .mod_classroomtoolbox-display {
         font-size: 5rem;
     }
+}
+
+/* Full screen: numbers grow with the screen, limited by its width and its height. */
+.mod_classroomtoolbox-full .mod_classroomtoolbox-display {
+    /* stylelint-disable-next-line csstree/validator -- min() and clamp() are valid CSS; the linter does not know them. */
+    font-size: clamp(4rem, min(24vh, 14vw), 20rem);
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-timer-card .mod_classroomtoolbox-display {
+    /* stylelint-disable-next-line csstree/validator -- min() and clamp() are valid CSS; the linter does not know them. */
+    font-size: clamp(3rem, 9vw, 9rem);
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-counter .mod_classroomtoolbox-display {
+    /* stylelint-disable-next-line csstree/validator -- min() and clamp() are valid CSS; the linter does not know them. */
+    font-size: clamp(3rem, 8vw, 8rem);
 }
 
 .mod_classroomtoolbox-laps {
@@ -232,11 +278,11 @@
     color: var(--bs-warning-text-emphasis, #997404);
 }
 
-.mod_classroomtoolbox:fullscreen .mod_classroomtoolbox-score-label {
+.mod_classroomtoolbox-full .mod_classroomtoolbox-score-label {
     font-size: 2rem;
 }
 
-.mod_classroomtoolbox:fullscreen .mod_classroomtoolbox-score-points {
+.mod_classroomtoolbox-full .mod_classroomtoolbox-score-points {
     font-size: 3rem;
 }
 

@@ -181,5 +181,25 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122021, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122022) {
+        // No schema change: the Hide names button is JavaScript and a template only.
+        upgrade_mod_savepoint(true, 2026122022, 'classroomtoolbox');
+    }
+
+    if ($oldversion < 2026122023) {
+        // No schema change: plain-text group names and stricter restore.
+        upgrade_mod_savepoint(true, 2026122023, 'classroomtoolbox');
+    }
+
+    if ($oldversion < 2026122024) {
+        // Which part of the participants' names goes on the wheel and into the groups.
+        $table = new xmldb_table('classroomtoolbox');
+        $field = new xmldb_field('nameformat', XMLDB_TYPE_CHAR, '5', null, XMLDB_NOTNULL, null, 'full', 'usenrolled');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2026122024, 'classroomtoolbox');
+    }
+
     return true;
 }

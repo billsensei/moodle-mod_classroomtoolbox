@@ -113,6 +113,16 @@ function classroomtoolbox_clean_color_scheme(?string $id): string {
 }
 
 /**
+ * Which part of a participant's name is used: the whole name, just the first name or just the last name.
+ *
+ * @param string|null $format A stored or submitted value.
+ * @return string 'full', 'first' or 'last' (anything else is 'full').
+ */
+function classroomtoolbox_clean_name_format(?string $format): string {
+    return in_array($format, ['first', 'last'], true) ? $format : 'full';
+}
+
+/**
  * Timer presets as numbers of minutes: up to 8 values between 0.1 and 180, sorted, without duplicates.
  *
  * @param string|null $csv Stored comma-separated value.
@@ -179,6 +189,7 @@ function classroomtoolbox_add_instance($data, $mform = null) {
 
     $data->timemodified = time();
     $data->usenrolled = empty($data->usenrolled) ? 0 : 1;
+    $data->nameformat = classroomtoolbox_clean_name_format($data->nameformat ?? null);
     $data->colorscheme = classroomtoolbox_clean_color_scheme($data->colorscheme ?? null);
     $data->tools = classroomtoolbox_tools_from_data($data);
     $data->timerpresets = classroomtoolbox_clean_timer_presets($data->timerpresets ?? null);
@@ -200,6 +211,7 @@ function classroomtoolbox_update_instance($data, $mform = null) {
     $data->timemodified = time();
     $data->id = $data->instance;
     $data->usenrolled = empty($data->usenrolled) ? 0 : 1;
+    $data->nameformat = classroomtoolbox_clean_name_format($data->nameformat ?? null);
     $data->colorscheme = classroomtoolbox_clean_color_scheme($data->colorscheme ?? null);
     $data->tools = classroomtoolbox_tools_from_data($data);
     $data->timerpresets = classroomtoolbox_clean_timer_presets($data->timerpresets ?? null);

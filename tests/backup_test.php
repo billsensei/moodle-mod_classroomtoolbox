@@ -75,6 +75,7 @@ final class backup_test extends \advanced_testcase {
             'usenrolled' => 0,
             'tools' => 'wheel,timer',
             'timerpresets' => '0.5,2',
+            'nameformat' => 'first',
         ]);
         \mod_classroomtoolbox\local\scores::add($wheel->id, ['Red', 'Blue']);
         $first = \mod_classroomtoolbox\local\scores::get_all($wheel->id)[0];
@@ -93,6 +94,7 @@ final class backup_test extends \advanced_testcase {
         $this->assertEquals(0, $copy->usenrolled);
         $this->assertSame('wheel,timer', $copy->tools);
         $this->assertSame('0.5,2', $copy->timerpresets);
+        $this->assertSame('first', $copy->nameformat);
         $copied = \mod_classroomtoolbox\local\scores::get_all($copy->id);
         $this->assertSame(['Red', 'Blue'], array_column($copied, 'label'));
         $this->assertSame([7, 0], array_column($copied, 'score'));
@@ -142,6 +144,7 @@ final class backup_test extends \advanced_testcase {
             ]);
         }
         $DB->set_field('classroomtoolbox', 'usenrolled', 5, ['id' => $wheel->id]);
+        $DB->set_field('classroomtoolbox', 'nameformat', 'bogus', ['id' => $wheel->id]);
         $cm = get_coursemodule_from_instance('classroomtoolbox', $wheel->id, $course->id);
 
         $this->duplicate_activity($course, $cm->id);
@@ -149,6 +152,7 @@ final class backup_test extends \advanced_testcase {
         $copy = end($records);
         $this->assertNotEquals($wheel->id, $copy->id);
         $this->assertEquals(1, $copy->usenrolled);
+        $this->assertSame('full', $copy->nameformat);
         $copied = \mod_classroomtoolbox\local\scores::get_all($copy->id);
         $this->assertCount(\mod_classroomtoolbox\local\scores::MAX_ENTRIES, $copied);
         $labels = array_column($copied, 'label');

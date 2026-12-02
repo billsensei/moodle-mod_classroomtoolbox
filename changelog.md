@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 - 2026-12-02
+
+- New activity setting "Participant names": use each participant's first and last name, just the first name, or just the last name on the wheel, in the groups and in the scoreboard suggestions. Two participants who share a first (or last) name both stay on the list. A participant with no first or last name falls back to the whole name. Saved in backups; default is the whole name.
+- Full screen now fills the screen: the wheel grows to the height the screen allows, the stopwatch, timer and counter numbers, the group cards, the laps list and the counter buttons are larger, and the tool uses the whole width and height.
+- Upgrade steps added for the 0.13.0 and 0.13.1 version numbers (no schema change); a new database field `nameformat` (default `full`).
+
 ## 0.13.1 - 2026-12-02
 
 - Group names containing &, < or quotes now show as typed (they were shown HTML-escaped, e.g. "Tom &amp; Jerry") in the wheel and groups choosers and when added to the scoreboard.

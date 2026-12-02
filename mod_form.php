@@ -62,6 +62,15 @@ class mod_classroomtoolbox_mod_form extends moodleform_mod {
         $mform->addHelpButton('usenrolled', 'usenrolled', 'mod_classroomtoolbox');
         $mform->setDefault('usenrolled', 1);
 
+        $mform->addElement('select', 'nameformat', get_string('nameformat', 'mod_classroomtoolbox'), [
+            'full' => get_string('nameformat_full', 'mod_classroomtoolbox'),
+            'first' => get_string('nameformat_first', 'mod_classroomtoolbox'),
+            'last' => get_string('nameformat_last', 'mod_classroomtoolbox'),
+        ]);
+        $mform->addHelpButton('nameformat', 'nameformat', 'mod_classroomtoolbox');
+        $mform->setDefault('nameformat', 'full');
+        $mform->hideIf('nameformat', 'usenrolled', 'notchecked');
+
         $mform->addElement('textarea', 'names', get_string('names', 'mod_classroomtoolbox'), ['rows' => 8, 'cols' => 40]);
         $mform->setType('names', PARAM_TEXT);
         $mform->addHelpButton('names', 'names', 'mod_classroomtoolbox');

@@ -67,6 +67,8 @@ export const init = () => {
         });
         document.addEventListener('fullscreenchange', () => {
             const on = document.fullscreenElement === root;
+            // The stylesheet makes the tool fill the screen while this class is set.
+            root.classList.toggle('mod_classroomtoolbox-full', on);
             fullscreen.textContent = on ? exitLabel : enterLabel;
             window.dispatchEvent(new Event('resize'));
         });

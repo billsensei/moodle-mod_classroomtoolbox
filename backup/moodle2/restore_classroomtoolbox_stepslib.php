@@ -59,6 +59,7 @@ class restore_classroomtoolbox_activity_structure_step extends restore_activity_
         $data = (object) $data;
         $data->course = $this->get_courseid();
         $data->usenrolled = empty($data->usenrolled) ? 0 : 1;
+        $data->nameformat = classroomtoolbox_clean_name_format($data->nameformat ?? null);
         $data->colorscheme = classroomtoolbox_clean_color_scheme($data->colorscheme ?? null);
         $data->names = classroomtoolbox_clean_names($data->names ?? '');
         $data->timerpresets = classroomtoolbox_clean_timer_presets($data->timerpresets ?? null);

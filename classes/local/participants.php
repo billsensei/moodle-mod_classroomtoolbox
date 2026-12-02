@@ -41,10 +41,19 @@ class participants {
      */
     public static function get(\cm_info $cm, \stdClass $record, \context_module $context): array {
         [$entries, $groups] = self::enrolled($cm, $record, $context);
+        $extras = [];
         foreach (classroomtoolbox_parse_names($record->names) as $extra) {
-            $entries[] = ['name' => $extra, 'groups' => null]; // Typed names are always offered.
+            $extras[] = ['name' => $extra, 'groups' => null]; // Typed names are always offered.
         }
-        return [self::without_duplicates($entries), $groups];
+        if (classroomtoolbox_clean_name_format($record->nameformat ?? null) === 'full') {
+            return [self::without_duplicates(array_merge($entries, $extras)), $groups];
+        }
+        // With only a first or last name, two participants can share one: both stay. Typed names are still not repeated.
+        $seen = [];
+        foreach ($entries as $entry) {
+            $seen[\core_text::strtolower($entry['name'])] = true;
+        }
+        return [array_merge($entries, self::without_duplicates($extras, $seen)), $groups];
     }
 
     /**
@@ -71,7 +80,10 @@ class participants {
         }
         $entries = [];
         foreach ($users as $user) {
-            $entries[] = ['name' => fullname($user), 'groups' => $membership[$user->id] ?? [0]];
+            $entries[] = [
+                'name' => self::display_name($user, classroomtoolbox_clean_name_format($record->nameformat ?? null)),
+                'groups' => $membership[$user->id] ?? [0],
+            ];
         }
         return [$entries, $groups];
     }
@@ -116,13 +128,25 @@ class participants {
     }
 
     /**
+     * The name to show for a participant.
+     *
+     * @param \stdClass $user User record with the name fields.
+     * @param string $format 'full', 'first' or 'last' (see classroomtoolbox_clean_name_format()).
+     * @return string
+     */
+    private static function display_name(\stdClass $user, string $format): string {
+        $part = ['first' => trim($user->firstname ?? ''), 'last' => trim($user->lastname ?? '')][$format] ?? '';
+        return $part !== '' ? $part : fullname($user); // A missing first or last name falls back to the whole name.
+    }
+
+    /**
      * Drop repeated names (ignoring case), keeping the first.
      *
      * @param array[] $entries Entries with a 'name'.
+     * @param bool[] $seen Lower-case names that count as already present.
      * @return array[]
      */
-    private static function without_duplicates(array $entries): array {
-        $seen = [];
+    private static function without_duplicates(array $entries, array $seen = []): array {
         return array_values(array_filter($entries, function ($entry) use (&$seen) {
             $key = \core_text::strtolower($entry['name']);
             return isset($seen[$key]) ? false : ($seen[$key] = true);

@@ -8,7 +8,7 @@ A Moodle activity with classroom tools shown as tabs, **for the teacher to use o
 
 ## Tools
 
-Each tool is a tab. Teachers choose which tools are on in the activity settings (Tools). With only one tool on, there is no tab bar. Every tool has a **Full screen** button for projecting it onto a classroom screen.
+Each tool is a tab. Teachers choose which tools are on in the activity settings (Tools). With only one tool on, there is no tab bar. Every tool has a **Full screen** button for projecting it onto a classroom screen: the tool fills the screen and the wheel, the big numbers and the group cards grow to match.
 
 | Tool | What it does |
 |---|---|
@@ -26,7 +26,7 @@ Each tool is a tab. Teachers choose which tools are on in the activity settings 
 - **Click the wheel** (or the centre button, or press Enter/Space on it) to spin. A random name is chosen with the browser's crypto random source.
 - **Sound**: soft ticks as the wheel passes each name and a chime when one is picked. The **Sound** switch turns it off; the choice is remembered in the browser and also mutes the timer alarm.
 - A pop-up announces the winner and offers **Remove from wheel** or **Keep on wheel**.
-- The wheel is filled from the course participants (students by default). In group mode, tick any combination of groups to combine them on one wheel. Extra names can be typed in the settings.
+- The wheel is filled from the course participants (students by default). In group mode, tick any combination of groups to combine them on one wheel. Extra names can be typed in the settings. The **Participant names** setting chooses whether participants appear with their first and last name, just their first name, or just their last name (this also applies to the groups and to the scoreboard's "Add participants").
 - Pick one of five colour schemes (Classic, Ocean, Sunset, Pastel, High contrast); it also colours the group generator's cards.
 - The names box beside the wheel can be edited live; **Shuffle**, **Sort A-Z** and **Reset wheel** are available.
 - Removing a name only changes the current page; reloading restores the full list.

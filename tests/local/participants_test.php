@@ -154,6 +154,50 @@ final class participants_test extends \advanced_testcase {
     }
 
     /**
+     * The teacher can use just the first names, just the last names, or both; shared names stay on the list.
+     */
+    public function test_name_format(): void {
+        global $DB;
+        $this->resetAfterTest();
+        [$course, $cm, $row, $context] = $this->setup_course(['names' => "Guest\nalice"]);
+        $twin = self::getDataGenerator()->create_user(['firstname' => 'Alice', 'lastname' => 'Zed']);
+        self::getDataGenerator()->enrol_user($twin->id, $course->id, 'student');
+
+        $this->setAdminUser();
+        $row->nameformat = 'full';
+        [$entries] = $this->entries($cm, $row, $context);
+        $this->assertSame(
+            ['Alice Anderson', 'Bob Brown', 'Carla Chen', 'Alice Zed', 'Guest', 'alice'],
+            array_column($entries, 'name')
+        );
+
+        $row->nameformat = 'first';
+        [$entries] = $this->entries($cm, $row, $context);
+        // Both Alices stay (two people); the typed "alice" is a repeat of an enrolled name and is left out.
+        $this->assertSame(['Alice', 'Bob', 'Carla', 'Alice', 'Guest'], array_column($entries, 'name'));
+
+        $row->nameformat = 'last';
+        [$entries] = $this->entries($cm, $row, $context);
+        $this->assertSame(['Anderson', 'Brown', 'Chen', 'Zed', 'Guest', 'alice'], array_column($entries, 'name'));
+
+        // A user with no last name falls back to the whole name instead of an empty line.
+        $DB->set_field('user', 'lastname', '', ['id' => $twin->id]);
+        $row->nameformat = 'last';
+        [$entries] = $this->entries($cm, $row, $context);
+        $this->assertNotContains('', array_column($entries, 'name'));
+    }
+
+    /**
+     * An unknown format means the whole name.
+     */
+    public function test_clean_name_format(): void {
+        $this->assertSame('full', classroomtoolbox_clean_name_format(null));
+        $this->assertSame('full', classroomtoolbox_clean_name_format('nonsense'));
+        $this->assertSame('first', classroomtoolbox_clean_name_format('first'));
+        $this->assertSame('last', classroomtoolbox_clean_name_format('last'));
+    }
+
+    /**
      * Group names go to scripts that show them as text, so they must not be HTML-escaped (an "&" stays an "&").
      */
     public function test_group_names_are_plain_text(): void {

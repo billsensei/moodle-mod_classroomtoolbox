@@ -23,6 +23,10 @@ Feature: Spin the name wheel
     And the following "activities" exist:
       | activity  | name       | course | idnumber | names         |
       | classroomtoolbox | Pick one   | C1     | wheel1   | Guest Speaker |
+    And the following "activities" exist:
+      | activity         | name        | course | idnumber | names | nameformat |
+      | classroomtoolbox | First names | C1     | wheel2   |       | first      |
+      | classroomtoolbox | Last names  | C1     | wheel3   |       | last       |
 
   Scenario: The wheel lists the enrolled students and the typed names
     When I am on the "Pick one" "classroomtoolbox activity" page logged in as teacher1
@@ -118,3 +122,50 @@ Feature: Spin the name wheel
     Then "[data-region='wheel-side']" "css_element" should not be visible
     When I press "Show names"
     Then "[data-region='wheel-side']" "css_element" should be visible
+
+  Scenario: The teacher can put just the first names or just the last names on the wheel
+    When I am on the "First names" "classroomtoolbox activity" page logged in as teacher1
+    Then the field "Names on the wheel" matches multiline:
+      """
+      Alice
+      Bob
+      Carla
+      """
+    And I am on the "Last names" "classroomtoolbox activity" page
+    And the field "Names on the wheel" matches multiline:
+      """
+      Anderson
+      Brown
+      Chen
+      """
+
+  Scenario: The name format can be chosen in the settings
+    Given I am on the "Pick one" "classroomtoolbox activity editing" page logged in as teacher1
+    And I expand all fieldsets
+    When I set the field "Participant names" to "Last name only"
+    And I press "Save and display"
+    Then the field "Names on the wheel" matches multiline:
+      """
+      Anderson
+      Brown
+      Chen
+      Guest Speaker
+      """
+
+  Scenario: The Full screen button switches the full screen layout on and off
+    Given I am on the "Pick one" "classroomtoolbox activity" page logged in as teacher1
+    When I press "Full screen"
+    Then "[data-region='toolbox'].mod_classroomtoolbox-full" "css_element" should exist
+    And I should see "Exit full screen" in the "[data-region='toolbox']" "css_element"
+    # The test browser's small screen puts a drawer backdrop over the button, so the browser is asked to leave.
+    When I leave full screen
+    Then "[data-region='toolbox'].mod_classroomtoolbox-full" "css_element" should not exist
+    And I should see "Full screen" in the "[data-region='toolbox']" "css_element"
+
+  Scenario: In full screen the wheel grows to the height of a classroom screen
+    # The test browser keeps a small screen in real full screen, so the layout is switched on directly here.
+    Given I change window size to "1920x1080"
+    And I am on the "Pick one" "classroomtoolbox activity" page logged in as teacher1
+    Then "[data-region='wheel-canvas']" should be at most "600" pixels wide
+    When I switch on the full screen layout
+    Then "[data-region='wheel-canvas']" should be at least "650" pixels wide

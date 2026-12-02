@@ -158,6 +158,51 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Check the size of an element on the page, in CSS pixels.
+     *
+     * @Then /^"(?P<selector>(?:[^"]|\\")*)" should be at (?P<limit>least|most) "(?P<pixels>\d+)" pixels (?P<side>wide|high)$/
+     * @param string $selector CSS selector.
+     * @param string $limit "least" or "most".
+     * @param string $pixels The size limit.
+     * @param string $side "wide" or "high".
+     */
+    public function should_be_pixels(string $selector, string $limit, string $pixels, string $side): void {
+        $size = (float) $this->evaluate_script(
+            'document.querySelector(' . json_encode($this->escape($selector)) . ').getBoundingClientRect().'
+            . ($side === 'wide' ? 'width' : 'height')
+        );
+        if (($limit === 'least' && $size < (float) $pixels) || ($limit === 'most' && $size > (float) $pixels)) {
+            throw new ExpectationException(
+                '"' . $selector . '" is ' . round($size) . ' pixels ' . $side . ', not at ' . $limit . ' ' . $pixels,
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
+     * Switch on the layout the Full screen button gives, without asking the browser for real full screen (a test
+     * browser keeps a small screen), and let the wheel draw itself again at the new size.
+     *
+     * @When /^I switch on the full screen layout$/
+     */
+    public function i_switch_on_the_full_screen_layout(): void {
+        $this->evaluate_script(
+            'document.querySelector("[data-region=toolbox]").classList.add("mod_classroomtoolbox-full");'
+            . 'window.dispatchEvent(new Event("resize")); true'
+        );
+    }
+
+    /**
+     * Leave real full screen, the way the Escape key does.
+     *
+     * @When /^I leave full screen$/
+     */
+    public function i_leave_full_screen(): void {
+        $this->evaluate_script('document.exitFullscreen(); true');
+        $this->getSession()->wait(1000);
+    }
+
+    /**
      * Replace the browser's audio with a counter, since a test browser cannot hear anything. Every note the page
      * tries to play is counted, whether or not sound is switched on in the page (the page decides that).
      *
