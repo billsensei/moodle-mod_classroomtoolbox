@@ -23,15 +23,19 @@
     * uniqid - unique string used for element ids
     * hasnames - whether the wheel starts with any names
     * hasgroups - whether the group chooser is shown
+    * hasparticipants - whether course participants are used, so the name format chooser is shown
+    * config - the tool's data as a JSON string (names, groups, words), read by the AMD module
 
     Example context (json):
     {
         "uniqid": "abc123",
         "hasnames": true,
-        "hasgroups": true
+        "hasgroups": true,
+        "hasparticipants": true,
+        "config": "{}"
     }
 }}
-<div class="mod_classroomtoolbox row mx-0" data-region="wheel">
+<div class="mod_classroomtoolbox row mx-0" data-region="wheel" data-config="{{config}}">
     <div class="col-lg-8 mb-3" data-region="wheel-stagecol">
         <div data-region="wheel-unit">
             <h2 class="h5 text-center" data-region="wheel-title" hidden></h2>
@@ -60,6 +64,16 @@
         </div>
     </div>
     <div class="col-lg-4" data-region="wheel-side">
+        {{#hasparticipants}}
+        <div class="mb-3">
+            <label for="wheel-nameformat-{{uniqid}}" class="form-label h5">{{#str}} nameshow, mod_classroomtoolbox {{/str}}</label>
+            <select id="wheel-nameformat-{{uniqid}}" class="form-select" data-region="wheel-nameformat">
+                <option value="full">{{#str}} nameformat_full, mod_classroomtoolbox {{/str}}</option>
+                <option value="first">{{#str}} nameformat_first, mod_classroomtoolbox {{/str}}</option>
+                <option value="last">{{#str}} nameformat_last, mod_classroomtoolbox {{/str}}</option>
+            </select>
+        </div>
+        {{/hasparticipants}}
         {{#hasgroups}}
         <div class="card mb-3">
             <div class="card-body">

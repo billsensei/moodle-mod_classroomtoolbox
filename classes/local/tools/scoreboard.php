@@ -38,38 +38,45 @@ class scoreboard implements tool_interface {
         global $OUTPUT, $PAGE;
 
         $canmanage = has_capability('mod/classroomtoolbox:managescores', $context);
-        $suggestions = $canmanage ? self::suggestions($cm, $record, $context) : ['participants' => [], 'groups' => []];
+        $suggestions = $canmanage
+            ? self::suggestions($cm, $record, $context)
+            : ['participants' => [], 'participantformats' => [], 'groups' => []];
 
+        // The entries, names and words are too much for the arguments of js_call_amd() (Moodle warns above 1024
+        // characters, which a class easily reaches), so the script reads them from a data attribute of the tool.
         $html = $OUTPUT->render_from_template('mod_classroomtoolbox/scoreboard', [
             'uniqid' => uniqid(),
             'canmanage' => $canmanage,
             'hasparticipants' => !empty($suggestions['participants']),
             'hasgroups' => !empty($suggestions['groups']),
+            'config' => json_encode([
+                'toolboxid' => (int) $record->id,
+                'canmanage' => $canmanage,
+                'entries' => scores::get_all($record->id),
+                'participants' => $suggestions['participants'],
+                'participantformats' => $suggestions['participantformats'],
+                'nameformat' => classroomtoolbox_clean_name_format($record->nameformat ?? null),
+                'groups' => $suggestions['groups'],
+                'maxentries' => scores::MAX_ENTRIES,
+                'maxlabel' => scores::MAX_LABEL,
+                'strings' => [
+                    'score_rank' => get_string('score_rank', 'mod_classroomtoolbox'),
+                    'score_empty' => get_string('score_empty', 'mod_classroomtoolbox'),
+                    'score_emptyviewer' => get_string('score_emptyviewer', 'mod_classroomtoolbox'),
+                    'score_up' => get_string('score_up', 'mod_classroomtoolbox'),
+                    'score_down' => get_string('score_down', 'mod_classroomtoolbox'),
+                    'score_name' => get_string('score_name', 'mod_classroomtoolbox'),
+                    'score_namefor' => get_string('score_namefor', 'mod_classroomtoolbox'),
+                    'score_points' => get_string('score_points', 'mod_classroomtoolbox'),
+                    'score_delete' => get_string('score_delete', 'mod_classroomtoolbox'),
+                    'score_announce' => get_string('score_announce', 'mod_classroomtoolbox'),
+                    'score_resettitle' => get_string('score_resettitle', 'mod_classroomtoolbox'),
+                    'score_resetquestion' => get_string('score_resetquestion', 'mod_classroomtoolbox'),
+                    'score_resetconfirm' => get_string('score_resetconfirm', 'mod_classroomtoolbox'),
+                ],
+            ]),
         ]);
-        $PAGE->requires->js_call_amd('mod_classroomtoolbox/scoreboard', 'init', [[
-            'toolboxid' => (int) $record->id,
-            'canmanage' => $canmanage,
-            'entries' => scores::get_all($record->id),
-            'participants' => $suggestions['participants'],
-            'groups' => $suggestions['groups'],
-            'maxentries' => scores::MAX_ENTRIES,
-            'maxlabel' => scores::MAX_LABEL,
-            'strings' => [
-                'score_rank' => get_string('score_rank', 'mod_classroomtoolbox'),
-                'score_empty' => get_string('score_empty', 'mod_classroomtoolbox'),
-                'score_emptyviewer' => get_string('score_emptyviewer', 'mod_classroomtoolbox'),
-                'score_up' => get_string('score_up', 'mod_classroomtoolbox'),
-                'score_down' => get_string('score_down', 'mod_classroomtoolbox'),
-                'score_name' => get_string('score_name', 'mod_classroomtoolbox'),
-                'score_namefor' => get_string('score_namefor', 'mod_classroomtoolbox'),
-                'score_points' => get_string('score_points', 'mod_classroomtoolbox'),
-                'score_delete' => get_string('score_delete', 'mod_classroomtoolbox'),
-                'score_announce' => get_string('score_announce', 'mod_classroomtoolbox'),
-                'score_resettitle' => get_string('score_resettitle', 'mod_classroomtoolbox'),
-                'score_resetquestion' => get_string('score_resetquestion', 'mod_classroomtoolbox'),
-                'score_resetconfirm' => get_string('score_resetconfirm', 'mod_classroomtoolbox'),
-            ],
-        ]]);
+        $PAGE->requires->js_call_amd('mod_classroomtoolbox/scoreboard', 'init');
         return $html;
     }
 
@@ -82,12 +89,14 @@ class scoreboard implements tool_interface {
      * @param \cm_info $cm Course module.
      * @param \stdClass $record Activity record.
      * @param \context_module $context Module context.
-     * @return array With 'participants' and 'groups', each a list of names.
+     * @return array With 'participants' (names in the activity's name format), 'participantformats' (the same names in
+     *               each format, for the chooser on the tab) and 'groups', each a list of names.
      */
     public static function suggestions(\cm_info $cm, \stdClass $record, \context_module $context): array {
         global $USER;
 
-        [$entries] = participants::get($cm, $record, $context);
+        [$formats] = participants::get_all($cm, $record, $context);
+        $entries = $formats[classroomtoolbox_clean_name_format($record->nameformat ?? null)];
         $restricted = $cm->groupmode == SEPARATEGROUPS && !has_capability('moodle/site:accessallgroups', $context);
         $userid = $restricted ? $USER->id : 0;
         $groups = [];
@@ -95,6 +104,10 @@ class scoreboard implements tool_interface {
             // Plain text: the scoreboard script shows it with textContent and it is stored as a label.
             $groups[] = format_string($group->name, true, ['context' => $context, 'escape' => false]);
         }
-        return ['participants' => array_column($entries, 'name'), 'groups' => $groups];
+        return [
+            'participants' => array_column($entries, 'name'),
+            'participantformats' => array_map(fn($list) => array_column($list, 'name'), $formats),
+            'groups' => $groups,
+        ];
     }
 }

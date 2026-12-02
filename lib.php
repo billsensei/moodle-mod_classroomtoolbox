@@ -113,6 +113,15 @@ function classroomtoolbox_clean_color_scheme(?string $id): string {
 }
 
 /**
+ * The ways a participant's name can be shown.
+ *
+ * @return string[] 'full' (whole name), 'first' and 'last'.
+ */
+function classroomtoolbox_name_formats(): array {
+    return ['full', 'first', 'last'];
+}
+
+/**
  * Which part of a participant's name is used: the whole name, just the first name or just the last name.
  *
  * @param string|null $format A stored or submitted value.

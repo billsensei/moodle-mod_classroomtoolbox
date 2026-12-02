@@ -180,15 +180,53 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Check that an element sits in the middle of another one, across and down.
+     *
+     * @Then /^"(?P<selector>[^"]+)" should be centred (?P<axis>across and down |across |down )?in "(?P<container>[^"]+)"$/
+     * @param string $selector CSS selector of the element.
+     * @param string $axis "across ", "down " or "across and down " (the default is both).
+     * @param string $container CSS selector of the element it sits in.
+     */
+    public function should_be_centred_in(string $selector, string $axis, string $container): void {
+        $axis = trim($axis) ?: 'across and down';
+        $gap = json_decode($this->evaluate_script(
+            '(function() {'
+            . 'var a = document.querySelector(' . json_encode($this->escape($selector)) . ').getBoundingClientRect();'
+            . 'var b = document.querySelector(' . json_encode($this->escape($container)) . ').getBoundingClientRect();'
+            . 'return JSON.stringify({x: (a.left + a.right) / 2 - (b.left + b.right) / 2,'
+            . ' y: (a.top + a.bottom) / 2 - (b.top + b.bottom) / 2});'
+            . '})()'
+        ), true);
+        $off = [];
+        if ($axis !== 'down' && abs($gap['x']) > 3) {
+            $off[] = round($gap['x']) . ' pixels across';
+        }
+        if ($axis !== 'across' && abs($gap['y']) > 3) {
+            $off[] = round($gap['y']) . ' pixels down';
+        }
+        if ($off) {
+            throw new ExpectationException(
+                '"' . $selector . '" is not centred in "' . $container . '": it is off by ' . implode(' and ', $off),
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
      * Switch on the layout the Full screen button gives, without asking the browser for real full screen (a test
-     * browser keeps a small screen), and let the wheel draw itself again at the new size.
+     * browser keeps a small screen), and let the tools draw themselves again at the new size. Real full screen
+     * puts the toolbox over the whole window; so does this.
      *
      * @When /^I switch on the full screen layout$/
      */
     public function i_switch_on_the_full_screen_layout(): void {
         $this->evaluate_script(
-            'document.querySelector("[data-region=toolbox]").classList.add("mod_classroomtoolbox-full");'
-            . 'window.dispatchEvent(new Event("resize")); true'
+            '(function() {'
+            . 'var root = document.querySelector("[data-region=toolbox]");'
+            . 'root.classList.add("mod_classroomtoolbox-full");'
+            . 'root.style.cssText = "position: fixed; inset: 0; z-index: 9999";'
+            . 'window.dispatchEvent(new Event("resize"));'
+            . '})(); true'
         );
     }
 

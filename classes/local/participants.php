@@ -40,20 +40,56 @@ class participants {
      * @return array [entries, groups]
      */
     public static function get(\cm_info $cm, \stdClass $record, \context_module $context): array {
-        [$entries, $groups] = self::enrolled($cm, $record, $context);
+        [$formats, $groups] = self::get_all($cm, $record, $context);
+        return [$formats[classroomtoolbox_clean_name_format($record->nameformat ?? null)], $groups];
+    }
+
+    /**
+     * The same names in every format, for tools that let the teacher choose the format on the tab.
+     *
+     * Each format has its own list because the repeated-name rules differ (see merge()). Group membership is the
+     * same in all of them.
+     *
+     * @param \cm_info $cm Course module.
+     * @param \stdClass $record Activity record.
+     * @param \context_module $context Module context.
+     * @return array [formats (format => entries), groups]
+     */
+    public static function get_all(\cm_info $cm, \stdClass $record, \context_module $context): array {
+        [$users, $membership, $groups] = self::enrolled($cm, $record, $context);
         $extras = [];
         foreach (classroomtoolbox_parse_names($record->names) as $extra) {
             $extras[] = ['name' => $extra, 'groups' => null]; // Typed names are always offered.
         }
-        if (classroomtoolbox_clean_name_format($record->nameformat ?? null) === 'full') {
-            return [self::without_duplicates(array_merge($entries, $extras)), $groups];
+        $formats = [];
+        foreach (classroomtoolbox_name_formats() as $format) {
+            $entries = [];
+            foreach ($users as $user) {
+                $entries[] = ['name' => self::display_name($user, $format), 'groups' => $membership[$user->id] ?? [0]];
+            }
+            $formats[$format] = self::merge($entries, $extras, $format);
+        }
+        return [$formats, $groups];
+    }
+
+    /**
+     * Join the enrolled entries and the typed names, leaving out repeats.
+     *
+     * @param array[] $entries The enrolled participants in this format.
+     * @param array[] $extras The names typed in the settings.
+     * @param string $format 'full', 'first' or 'last'.
+     * @return array[]
+     */
+    private static function merge(array $entries, array $extras, string $format): array {
+        if ($format === 'full') {
+            return self::without_duplicates(array_merge($entries, $extras));
         }
         // With only a first or last name, two participants can share one: both stay. Typed names are still not repeated.
         $seen = [];
         foreach ($entries as $entry) {
             $seen[\core_text::strtolower($entry['name'])] = true;
         }
-        return [array_merge($entries, self::without_duplicates($extras, $seen)), $groups];
+        return array_merge($entries, self::without_duplicates($extras, $seen));
     }
 
     /**
@@ -62,30 +98,21 @@ class participants {
      * @param \cm_info $cm Course module.
      * @param \stdClass $record Activity record.
      * @param \context_module $context Module context.
-     * @return array [entries, groups]
+     * @return array [users, membership (user id => group ids), groups]
      */
     private static function enrolled(\cm_info $cm, \stdClass $record, \context_module $context): array {
         // Also require the right to see the participants list, so sites that hide classmates from students stay private.
         if (empty($record->usenrolled) || isguestuser() || !has_capability('moodle/course:viewparticipants', $context)) {
-            return [[], []];
+            return [[], [], []];
         }
         // Only the columns the display name needs: never load e-mail addresses or password hashes.
         $namefields = \core_user\fields::for_name()->get_required_fields();
         $select = 'u.id, ' . implode(', ', array_map(fn($field) => 'u.' . $field, $namefields));
         $users = get_enrolled_users($context, 'mod/classroomtoolbox:appear', 0, $select, 'u.lastname, u.firstname', 0, 0, true);
-        $membership = [];
-        $groups = [];
-        if ($cm->groupmode) {
-            [$users, $membership, $groups] = self::with_groups($cm, $context, $users);
-        }
-        $entries = [];
-        foreach ($users as $user) {
-            $entries[] = [
-                'name' => self::display_name($user, classroomtoolbox_clean_name_format($record->nameformat ?? null)),
-                'groups' => $membership[$user->id] ?? [0],
-            ];
-        }
-        return [$entries, $groups];
+        // The groups are offered on the tabs whatever the activity's group mode is, so that the teacher can pick them
+        // there; only separate groups mode narrows what the viewer sees.
+        [$users, $membership, $groups] = self::with_groups($cm, $context, $users);
+        return [$users, $membership, $groups];
     }
 
     /**
@@ -116,6 +143,9 @@ class participants {
             // Plain text (not HTML-escaped): the scripts show it with textContent, so "&amp;" would appear as typed.
             $groups[] = ['id' => (int) $group->id,
                 'name' => format_string($group->name, true, ['context' => $context, 'escape' => false]), 'count' => $count];
+        }
+        if (!$groups && !$restricted) {
+            return [$users, [], []]; // The course has no groups to choose from.
         }
         $ungrouped = array_diff_key($users, $membership);
         if ($restricted) {

@@ -206,5 +206,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122025, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122026) {
+        // No schema change: name format and groups are chosen on the tabs, and tool data moved to a data attribute.
+        upgrade_mod_savepoint(true, 2026122026, 'classroomtoolbox');
+    }
+
     return true;
 }

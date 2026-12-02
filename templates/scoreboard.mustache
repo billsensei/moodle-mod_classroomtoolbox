@@ -25,16 +25,18 @@
     * canmanage - whether the viewer may change the scoreboard
     * hasparticipants - whether to offer "Add participants" (teachers only)
     * hasgroups - whether to offer "Add groups" (teachers only)
+    * config - the tool's data as a JSON string (entries, names, words), read by the AMD module
 
     Example context (json):
     {
         "uniqid": "abc123",
         "canmanage": true,
         "hasparticipants": true,
-        "hasgroups": true
+        "hasgroups": true,
+        "config": "{}"
     }
 }}
-<div class="mod_classroomtoolbox-scoreboard" data-region="scoreboard">
+<div class="mod_classroomtoolbox-scoreboard" data-region="scoreboard" data-config="{{config}}">
     {{#canmanage}}
     <div class="card mb-3">
         <div class="card-body">
@@ -49,6 +51,11 @@
                 {{/hasgroups}}
                 {{#hasparticipants}}
                 <button type="button" class="btn btn-secondary" data-action="score-add-participants">{{#str}} score_addparticipants, mod_classroomtoolbox {{/str}}</button>
+                <select class="form-select w-auto" data-region="score-nameformat" aria-label="{{#str}} nameshow, mod_classroomtoolbox {{/str}}">
+                    <option value="full">{{#str}} nameformat_full, mod_classroomtoolbox {{/str}}</option>
+                    <option value="first">{{#str}} nameformat_first, mod_classroomtoolbox {{/str}}</option>
+                    <option value="last">{{#str}} nameformat_last, mod_classroomtoolbox {{/str}}</option>
+                </select>
                 {{/hasparticipants}}
             </form>
             <div class="d-flex flex-wrap align-items-end gap-3">

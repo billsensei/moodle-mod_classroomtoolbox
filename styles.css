@@ -100,9 +100,102 @@
     background: var(--bs-body-bg, #fff);
 }
 
+/* Whatever tool is open sits in the middle of the screen, across and down. Automatic margins keep it reachable by
+   scrolling when it is taller than the screen. */
 .mod_classroomtoolbox-full > [data-region="tool-panel"]:not([hidden]) {
+    display: flex;
     flex: 1 1 auto;
+    flex-direction: column;
     min-height: 0;
+}
+
+.mod_classroomtoolbox-full > [data-region="tool-panel"] > * {
+    max-width: 100%;
+    margin-block: auto;
+    margin-inline: auto;
+}
+
+.mod_classroomtoolbox-full [data-region="wheel"],
+.mod_classroomtoolbox-full [data-region="groups"],
+.mod_classroomtoolbox-full [data-region="timer"],
+.mod_classroomtoolbox-full [data-region="counter"],
+.mod_classroomtoolbox-full [data-region="scoreboard"] {
+    width: 100%;
+}
+
+.mod_classroomtoolbox-full [data-region="timer"] > div:first-child,
+.mod_classroomtoolbox-full [data-region="timer-list"],
+.mod_classroomtoolbox-full [data-region="counter"] > div:first-child,
+.mod_classroomtoolbox-full [data-region="counter-list"] {
+    justify-content: center;
+    text-align: center;
+}
+
+.mod_classroomtoolbox-full [data-region="scoreboard"] {
+    max-width: 90rem;
+}
+
+/* Name wheel: the wheels and the names panel sit together in the middle. With the names hidden, the wheels are alone
+   in the middle. The sizes come from the screen, so the wheel is as large as the height and width allow. */
+/* stylelint-disable csstree/validator -- min() is valid CSS; the linter does not know it. */
+.mod_classroomtoolbox-full [data-region="wheel"] {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.mod_classroomtoolbox-full [data-region="wheel"] > [class*="col-lg-"] {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: none;
+    padding: 0;
+}
+
+.mod_classroomtoolbox-full [data-region="wheel-stagecol"].col-lg-8 {
+    width: min(calc(100vh - 17rem), 52vw);
+}
+
+.mod_classroomtoolbox-full [data-region="wheel-stagecol"].col-lg-4,
+.mod_classroomtoolbox-full [data-region="wheel"] > [data-region="wheel-stagecol-second"] {
+    width: min(calc(100vh - 17rem), 26vw);
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-sidehidden [data-region="wheel-stagecol"].col-lg-8 {
+    width: min(calc(100vh - 17rem), 90vw);
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-sidehidden [data-region="wheel-stagecol"].col-lg-4,
+.mod_classroomtoolbox-full .mod_classroomtoolbox-sidehidden > [data-region="wheel-stagecol-second"] {
+    width: min(calc(100vh - 17rem), 44vw);
+}
+
+.mod_classroomtoolbox-full [data-region="wheel"] > [data-region="wheel-side"] {
+    width: 22rem;
+    max-width: 28vw;
+}
+/* stylelint-enable csstree/validator */
+
+/* Group generator: the settings and the groups sit together in the middle; the group cards are centred. */
+.mod_classroomtoolbox-full [data-region="groups"] {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.mod_classroomtoolbox-full [data-region="groups"] > [class*="col-lg-"] {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: none;
+    padding: 0;
+}
+
+.mod_classroomtoolbox-full [data-region="groups"] > [data-region="groupgen-side"] {
+    width: 22rem;
+    max-width: 28vw;
 }
 
 /* The wheel is as big as the screen allows: the height left under the tab bar and the buttons, or the column width. */
@@ -112,7 +205,8 @@
 }
 
 .mod_classroomtoolbox-full .mod_classroomtoolbox-groupgen-result {
-    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 26rem));
+    justify-content: center;
     font-size: 1.5rem;
 }
 

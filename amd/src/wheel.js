@@ -91,31 +91,41 @@ const shuffleInPlace = (list) => {
 /**
  * Initialise the wheel.
  *
- * @param {Object} config Names and language strings from PHP.
+ * The names, groups and language strings are read from the data-config attribute of the tool.
  */
-export const init = (config) => {
+export const init = () => {
     const root = document.querySelector('[data-region="wheel"]');
     if (!root) {
         return;
     }
+    // The names, groups and words arrive in a data attribute: too much for the arguments of js_call_amd().
+    let config;
+    try {
+        config = JSON.parse(root.dataset.config);
+    } catch (e) {
+        return;
+    }
     const strings = config.strings;
     const COLORS = config.scheme.colors;
-    const pool = config.names;
+    // The same participants in each name format (whole name, first name, last name); the teacher picks one on the tab.
+    const formats = config.nameformats;
     const groups = config.groups || [];
     const selected = new Set(groups.map((g) => g.id));
     // Names taken off the wheels by the teacher; shared, because a name is only ever on one wheel.
     const removed = new Set();
-    // The groups ticked last time (only groups that still exist), so the same split is there after a reload.
-    const savedGroups = store.load('wheel').groups;
+    // Settings from last time: the name format and the groups ticked (only groups that still exist).
+    const saved = store.load('wheel');
+    let format = Object.prototype.hasOwnProperty.call(formats, saved.nameformat) ? saved.nameformat : config.nameformat;
+    const savedGroups = saved.groups;
     if (Array.isArray(savedGroups) && groups.length > 0) {
         selected.clear();
         groups.filter((g) => savedGroups.includes(g.id)).forEach((g) => selected.add(g.id));
     }
-    const saveSettings = () => store.save('wheel', {groups: [...selected]});
+    const saveSettings = () => store.save('wheel', {groups: [...selected], nameformat: format});
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Names currently allowed on the wheels: typed names always, others when one of their groups is ticked.
-    const derive = () => pool
+    const derive = () => formats[format]
         .filter((e) => !removed.has(e.name) && (e.groups === null || groups.length === 0 ||
             e.groups.some((id) => selected.has(id))))
         .map((e) => e.name);
@@ -673,6 +683,21 @@ export const init = (config) => {
         }
         units[0].announce(strings.groupchanged.replace('{$a}', () => names.length));
     };
+    // Name format: show the whole name, the first name or the last name. The wheels start again from the full list.
+    const formatSelect = root.querySelector('[data-region="wheel-nameformat"]');
+    if (formatSelect) {
+        formatSelect.value = format;
+        formatSelect.addEventListener('change', () => {
+            if (anySpinning()) {
+                formatSelect.value = format;
+                return;
+            }
+            format = Object.prototype.hasOwnProperty.call(formats, formatSelect.value) ? formatSelect.value : format;
+            removed.clear();
+            saveSettings();
+            applyGroups();
+        });
+    }
     if (groupBox) {
         groups.forEach((g) => {
             const wrap = document.createElement('div');

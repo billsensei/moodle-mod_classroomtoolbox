@@ -74,15 +74,23 @@ const fill = (text, value) => text.replace('{$a}', () => value);
 /**
  * Initialise the group generator.
  *
- * @param {Object} config Names, groups and language strings from PHP.
+ * The names, groups and language strings are read from the data-config attribute of the tool.
  */
-export const init = (config) => {
+export const init = () => {
     const root = document.querySelector('[data-region="groups"]');
     if (!root) {
         return;
     }
+    // The names, groups and words arrive in a data attribute: too much for the arguments of js_call_amd().
+    let config;
+    try {
+        config = JSON.parse(root.dataset.config);
+    } catch (e) {
+        return;
+    }
     const strings = config.strings;
-    const pool = config.names;
+    // The same participants in each name format (whole name, first name, last name); the teacher picks one on the tab.
+    const formats = config.nameformats;
     const colours = config.scheme.colors;
     const groups = config.groups || [];
     const selected = new Set(groups.map((g) => g.id));
@@ -103,16 +111,18 @@ export const init = (config) => {
         toggleButton.setAttribute('aria-expanded', hide ? 'false' : 'true');
     };
 
-    // Settings from last time: the amount, how it is counted and which groups were ticked.
+    // Settings from last time: the name format, the amount, how it is counted and which groups were ticked.
+    const saved = store.load('groups');
+    let format = Object.prototype.hasOwnProperty.call(formats, saved.nameformat) ? saved.nameformat : config.nameformat;
     const saveSettings = () => {
         const mode = root.querySelector('input[type="radio"]:checked');
         store.save('groups', {
             amount: parseInt(amountEl.value, 10) || 3,
             mode: mode ? mode.value : 'count',
             groups: [...selected],
+            nameformat: format,
         });
     };
-    const saved = store.load('groups');
     if (Number.isInteger(saved.amount) && saved.amount >= 1 && saved.amount <= 100) {
         amountEl.value = String(saved.amount);
     }
@@ -127,7 +137,7 @@ export const init = (config) => {
     amountEl.addEventListener('change', saveSettings);
     root.querySelectorAll('input[type="radio"]').forEach((radio) => radio.addEventListener('change', saveSettings));
 
-    const derive = () => pool
+    const derive = () => formats[format]
         .filter((e) => e.groups === null || groups.length === 0 || e.groups.some((id) => selected.has(id)))
         .map((e) => e.name);
 
@@ -207,6 +217,17 @@ export const init = (config) => {
             announce(strings.groupgen_copyfailed);
         }
     };
+
+    // Name format: the whole name, the first name or the last name. The list starts again from everyone ticked.
+    const formatSelect = root.querySelector('[data-region="groupgen-nameformat"]');
+    if (formatSelect) {
+        formatSelect.value = format;
+        formatSelect.addEventListener('change', () => {
+            format = Object.prototype.hasOwnProperty.call(formats, formatSelect.value) ? formatSelect.value : format;
+            saveSettings();
+            reset();
+        });
+    }
 
     // Group chooser: tick several groups to limit who is split up.
     const filterBox = root.querySelector('[data-region="groupgen-filter"]');

@@ -168,4 +168,53 @@ Feature: Spin the name wheel
     And I am on the "Pick one" "classroomtoolbox activity" page logged in as teacher1
     Then "[data-region='wheel-canvas']" should be at most "600" pixels wide
     When I switch on the full screen layout
-    Then "[data-region='wheel-canvas']" should be at least "650" pixels wide
+    Then "[data-region='wheel-canvas']" should be at least "620" pixels wide
+
+  Scenario: The name format can be chosen on the tab and is remembered
+    Given I am on the "Pick one" "classroomtoolbox activity" page logged in as teacher1
+    Then the field "Show names as" matches value "First and last name"
+    When I set the field "Show names as" to "First name only"
+    Then the field "Names on the wheel" matches multiline:
+      """
+      Alice
+      Bob
+      Carla
+      Guest Speaker
+      """
+    When I set the field "Show names as" to "Last name only"
+    Then the field "Names on the wheel" matches multiline:
+      """
+      Anderson
+      Brown
+      Chen
+      Guest Speaker
+      """
+    When I reload the page
+    Then the field "Show names as" matches value "Last name only"
+    And the field "Names on the wheel" matches multiline:
+      """
+      Anderson
+      Brown
+      Chen
+      Guest Speaker
+      """
+
+  Scenario: The tab starts on the name format chosen in the settings
+    When I am on the "First names" "classroomtoolbox activity" page logged in as teacher1
+    Then the field "Show names as" matches value "First name only"
+
+  Scenario: Changing the name format brings back the names that were taken off the wheel
+    Given I am on the "Pick one" "classroomtoolbox activity" page logged in as teacher1
+    And I press "Spin"
+    And I wait until the page is ready
+    And I press "Remove from wheel"
+    And I should see "3 names" in the "[data-region='wheel-count']" "css_element"
+    When I set the field "Show names as" to "First name only"
+    Then I should see "4 names" in the "[data-region='wheel-count']" "css_element"
+
+  Scenario: No name format is offered when the course participants are not used
+    Given the following "activities" exist:
+      | activity         | name       | course | idnumber | usenrolled | names |
+      | classroomtoolbox | Typed only | C1     | wheel4   | 0          | Zed   |
+    When I am on the "Typed only" "classroomtoolbox activity" page logged in as teacher1
+    Then I should not see "Show names as"

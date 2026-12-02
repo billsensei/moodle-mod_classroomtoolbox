@@ -102,3 +102,14 @@ Feature: Scoreboard
     When I set the field "Points per click" to "5"
     And I reload the page
     Then the field "Points per click" matches value "5"
+
+  Scenario: The participants can be added as first names or last names, chosen next to the button
+    Given I am on the "Board" "classroomtoolbox activity" page logged in as teacher1
+    When I set the field with xpath "//select[@data-region='score-nameformat']" to "First name only"
+    And I press "Add participants"
+    Then the scoreboard order should be "Alice"
+    When I set the field with xpath "//select[@data-region='score-nameformat']" to "Last name only"
+    And I press "Add participants"
+    Then the scoreboard order should be "Alice, Anderson"
+    When I reload the page
+    Then the field with xpath "//select[@data-region='score-nameformat']" matches value "Last name only"

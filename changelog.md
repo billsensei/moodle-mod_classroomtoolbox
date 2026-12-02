@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0 - 2026-12-02
+
+- Full screen: every tool (Name wheel, Group generator, Stopwatch, Timer, Counter, Scoreboard) now sits in the middle of the screen, across and down. The wheels and the names panel are centred together; with the names hidden the wheel is alone in the middle. Two wheels are the same size.
+- The name format (first and last name, first name only, last name only) is chosen on the Name wheel and Group generator tabs, and next to "Add participants" on the Scoreboard tab, so the settings page is no longer needed. The choice is remembered in the browser; the activity setting is where each tab starts. Changing it on the wheel puts back names that were taken off.
+- The groups are offered on the Name wheel and Group generator tabs whatever the activity's group mode is, as long as the course has groups, so the group mode no longer has to be changed in the settings. Separate groups mode still limits who sees which group. A course with no groups shows no group chooser.
+- The names, groups and words of the wheel, group generator and scoreboard are passed to the scripts in a data attribute instead of the arguments of `js_call_amd()`, which Moodle warns about above 1024 characters (a class of about twenty students passed it).
+- New tests: name format on each tab (Behat), groups without a group mode (Behat, PHPUnit), centring of each tool in full screen (Behat), all name formats at once (PHPUnit).
+- Upgrade step for this version number (no schema change).
+
 ## 0.14.1 - 2026-12-02
 
 - Stopwatch: the lap list no longer shows an automatic number in front of each lap's own name. Newest lap first, each row reads "Lap 3", "Lap 2", "Lap 1" (it showed "1. Lap 3").

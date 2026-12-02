@@ -41,11 +41,18 @@ export const ranks = (entries) => entries.map((entry) => 1 + entries.filter((oth
 /**
  * Initialise the scoreboard.
  *
- * @param {Object} config Entries, permissions and language strings from PHP.
+ * The entries, names and language strings are read from the data-config attribute of the tool.
  */
-export const init = (config) => {
+export const init = () => {
     const root = document.querySelector('[data-region="scoreboard"]');
     if (!root) {
+        return;
+    }
+    // The names, groups and words arrive in a data attribute: too much for the arguments of js_call_amd().
+    let config;
+    try {
+        config = JSON.parse(root.dataset.config);
+    } catch (e) {
         return;
     }
     const strings = config.strings;
@@ -64,13 +71,15 @@ export const init = (config) => {
     let timer = null;
 
     const step = () => Math.max(1, Math.min(100, parseInt(stepInput ? stepInput.value : '1', 10) || 1));
-    // The points-per-click setting is remembered in this browser.
+    // The points-per-click setting and the name format for "Add participants" are remembered in this browser.
+    const formatSelect = root.querySelector('[data-region="score-nameformat"]');
+    const saveSettings = () => store.save('scoreboard', {step: step(), nameformat: formatSelect ? formatSelect.value : null});
     if (stepInput) {
         const savedStep = store.load('scoreboard').step;
         if (Number.isInteger(savedStep) && savedStep >= 1 && savedStep <= 100) {
             stepInput.value = String(savedStep);
         }
-        stepInput.addEventListener('change', () => store.save('scoreboard', {step: step()}));
+        stepInput.addEventListener('change', saveSettings);
     }
 
     const announce = (text) => {
@@ -249,8 +258,14 @@ export const init = (config) => {
         }
         const addParticipants = root.querySelector('[data-action="score-add-participants"]');
         if (addParticipants) {
+            // The names are added as the whole name, the first name or the last name, as chosen next to the button.
+            const formats = config.participantformats;
+            const savedFormat = store.load('scoreboard').nameformat;
+            formatSelect.value = Object.prototype.hasOwnProperty.call(formats, savedFormat) ? savedFormat : config.nameformat;
+            formatSelect.addEventListener('change', saveSettings);
             addParticipants.addEventListener('click', () => {
-                call('mod_classroomtoolbox_add_scores', {labels: config.participants});
+                const labels = formats[formatSelect.value] || config.participants;
+                call('mod_classroomtoolbox_add_scores', {labels});
             });
         }
         root.querySelector('[data-action="score-reset"]').addEventListener('click', async() => {

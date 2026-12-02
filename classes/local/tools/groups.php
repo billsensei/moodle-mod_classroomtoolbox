@@ -36,28 +36,33 @@ class groups implements tool_interface {
     public function render(\cm_info $cm, \stdClass $course, \stdClass $record, \context_module $context): string {
         global $OUTPUT, $PAGE;
 
-        [$entries, $groups] = participants::get($cm, $record, $context);
+        [$formats, $groups] = participants::get_all($cm, $record, $context);
 
+        $scheme = classroomtoolbox_color_schemes()[classroomtoolbox_clean_color_scheme($record->colorscheme ?? null)];
+        // The names, groups and words are too much for the arguments of js_call_amd() (Moodle warns above 1024
+        // characters, which a class easily reaches), so the script reads them from a data attribute of the tool.
         $html = $OUTPUT->render_from_template('mod_classroomtoolbox/groups', [
             'uniqid' => uniqid(),
             'hasgroups' => !empty($groups),
+            'hasparticipants' => !empty($record->usenrolled),
+            'config' => json_encode([
+                'nameformats' => $formats,
+                'nameformat' => classroomtoolbox_clean_name_format($record->nameformat ?? null),
+                'groups' => $groups,
+                'scheme' => $scheme,
+                'strings' => [
+                    'groupgen_peoplecount' => get_string('groupgen_peoplecount', 'mod_classroomtoolbox'),
+                    'groupgen_group' => get_string('groupgen_group', 'mod_classroomtoolbox'),
+                    'groupgen_nonames' => get_string('groupgen_nonames', 'mod_classroomtoolbox'),
+                    'groupgen_generated' => get_string('groupgen_generated', 'mod_classroomtoolbox'),
+                    'groupgen_copied' => get_string('groupgen_copied', 'mod_classroomtoolbox'),
+                    'groupgen_copyfailed' => get_string('groupgen_copyfailed', 'mod_classroomtoolbox'),
+                    'hidenames' => get_string('hidenames', 'mod_classroomtoolbox'),
+                    'shownames' => get_string('shownames', 'mod_classroomtoolbox'),
+                ],
+            ]),
         ]);
-        $scheme = classroomtoolbox_color_schemes()[classroomtoolbox_clean_color_scheme($record->colorscheme ?? null)];
-        $PAGE->requires->js_call_amd('mod_classroomtoolbox/groups', 'init', [[
-            'names' => $entries,
-            'groups' => $groups,
-            'scheme' => $scheme,
-            'strings' => [
-                'groupgen_peoplecount' => get_string('groupgen_peoplecount', 'mod_classroomtoolbox'),
-                'groupgen_group' => get_string('groupgen_group', 'mod_classroomtoolbox'),
-                'groupgen_nonames' => get_string('groupgen_nonames', 'mod_classroomtoolbox'),
-                'groupgen_generated' => get_string('groupgen_generated', 'mod_classroomtoolbox'),
-                'groupgen_copied' => get_string('groupgen_copied', 'mod_classroomtoolbox'),
-                'groupgen_copyfailed' => get_string('groupgen_copyfailed', 'mod_classroomtoolbox'),
-                'hidenames' => get_string('hidenames', 'mod_classroomtoolbox'),
-                'shownames' => get_string('shownames', 'mod_classroomtoolbox'),
-            ],
-        ]]);
+        $PAGE->requires->js_call_amd('mod_classroomtoolbox/groups', 'init');
         return $html;
     }
 }

@@ -40,13 +40,7 @@ class wheel implements tool_interface {
     public function render(\cm_info $cm, \stdClass $course, \stdClass $record, \context_module $context): string {
         global $OUTPUT, $PAGE;
 
-        [$entries, $groups] = participants::get($cm, $record, $context);
-
-        $html = $OUTPUT->render_from_template('mod_classroomtoolbox/wheel', [
-            'uniqid' => uniqid(),
-            'hasnames' => !empty($entries),
-            'hasgroups' => !empty($groups),
-        ]);
+        [$formats, $groups] = participants::get_all($cm, $record, $context);
 
         $scheme = classroomtoolbox_color_schemes()[classroomtoolbox_clean_color_scheme($record->colorscheme ?? null)];
         $strings = [
@@ -60,12 +54,22 @@ class wheel implements tool_interface {
             'hidenames' => get_string('hidenames', 'mod_classroomtoolbox'),
             'shownames' => get_string('shownames', 'mod_classroomtoolbox'),
         ];
-        $PAGE->requires->js_call_amd('mod_classroomtoolbox/wheel', 'init', [[
-            'names' => $entries,
-            'groups' => $groups,
-            'scheme' => $scheme,
-            'strings' => $strings,
-        ]]);
+        // The names, groups and words are too much for the arguments of js_call_amd() (Moodle warns above 1024
+        // characters, which a class easily reaches), so the script reads them from a data attribute of the tool.
+        $html = $OUTPUT->render_from_template('mod_classroomtoolbox/wheel', [
+            'uniqid' => uniqid(),
+            'hasnames' => !empty($formats['full']),
+            'hasparticipants' => !empty($record->usenrolled),
+            'hasgroups' => !empty($groups),
+            'config' => json_encode([
+                'nameformats' => $formats,
+                'nameformat' => classroomtoolbox_clean_name_format($record->nameformat ?? null),
+                'groups' => $groups,
+                'scheme' => $scheme,
+                'strings' => $strings,
+            ]),
+        ]);
+        $PAGE->requires->js_call_amd('mod_classroomtoolbox/wheel', 'init');
         return $html;
     }
 }

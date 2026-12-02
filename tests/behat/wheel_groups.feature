@@ -84,3 +84,14 @@ Feature: Combine groups on one wheel
     Then I should see "2 names" in the "[data-region='wheel-count']" "css_element"
     And the field "Group A (2)" matches value "1"
     And the field "Group B (1)" matches value ""
+
+  Scenario: The groups can be picked on the tab when the activity has no group mode
+    Given the following "activities" exist:
+      | activity         | name     | course | idnumber | groupmode |
+      | classroomtoolbox | No mode  | C1     | wheel3   | 0         |
+    When I am on the "No mode" "classroomtoolbox activity" page logged in as teacher1
+    Then I should see "Group A (2)"
+    And I should see "Group B (1)"
+    When I press "Select none"
+    And I set the field "Group A (2)" to "1"
+    Then I should see "2 names" in the "[data-region='wheel-count']" "css_element"

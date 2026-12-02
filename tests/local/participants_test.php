@@ -229,4 +229,49 @@ final class participants_test extends \advanced_testcase {
         [$entries] = $this->entries($cm, $row, $context);
         $this->assertContains('Alice Mid Anderson', array_column($entries, 'name'));
     }
+
+    /**
+     * Every format is offered at once, so the teacher can switch on the tab; the saved format is the same as get().
+     */
+    public function test_get_all_gives_every_format(): void {
+        $this->resetAfterTest();
+        [$course, $cm, $row, $context] = $this->setup_course(['names' => "Visitor\nalice"]);
+        $other = self::getDataGenerator()->create_user(['firstname' => 'Alice', 'lastname' => 'Zed']);
+        self::getDataGenerator()->enrol_user($other->id, $course->id, 'student');
+        $this->setAdminUser();
+
+        [$formats, $groups] = participants::get_all($cm, $row, $context);
+        $this->assertSame(['full', 'first', 'last'], array_keys($formats));
+        $this->assertSame([], $groups);
+        $full = ['Alice Anderson', 'Bob Brown', 'Carla Chen', 'Alice Zed', 'Visitor', 'alice'];
+        $this->assertSame($full, array_column($formats['full'], 'name'));
+        // Both Alices stay with first names only, and the typed "alice" is a repeat of them, so it is left out.
+        $this->assertSame(['Alice', 'Bob', 'Carla', 'Alice', 'Visitor'], array_column($formats['first'], 'name'));
+        $this->assertSame(['Anderson', 'Brown', 'Chen', 'Zed', 'Visitor', 'alice'], array_column($formats['last'], 'name'));
+
+        // The activity's own format is the one get() returns.
+        foreach (classroomtoolbox_name_formats() as $format) {
+            $row->nameformat = $format;
+            $this->assertSame($formats[$format], participants::get($cm, $row, $context)[0]);
+        }
+    }
+
+    /**
+     * The groups can be picked on the tabs even when the activity's group mode is off, as long as the course has groups.
+     */
+    public function test_groups_are_offered_without_a_group_mode(): void {
+        $this->resetAfterTest();
+        [$course, $cm, $row, $context, $students] = $this->setup_course(['groupmode' => NOGROUPS]);
+        $this->setAdminUser();
+
+        [$entries, $groups] = participants::get($cm, $row, $context);
+        $this->assertSame([], $groups, 'A course without groups has nothing to choose.');
+        $this->assertSame([[0], [0], [0]], array_column($entries, 'groups'));
+
+        $group = self::getDataGenerator()->create_group(['courseid' => $course->id, 'name' => 'Team A']);
+        self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $students[0]->id]);
+        [$entries, $groups] = participants::get($cm, $row, $context);
+        $this->assertSame(['Team A', 'Not in any group'], array_column($groups, 'name'));
+        $this->assertSame([[(int) $group->id], [0], [0]], array_column($entries, 'groups'));
+    }
 }

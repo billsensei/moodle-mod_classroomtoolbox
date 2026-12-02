@@ -22,17 +22,31 @@
     Context variables required for this template:
     * uniqid - unique string used for element ids
     * hasgroups - whether the group chooser is shown
+    * hasparticipants - whether course participants are used, so the name format chooser is shown
+    * config - the tool's data as a JSON string (names, groups, words), read by the AMD module
 
     Example context (json):
     {
         "uniqid": "abc123",
-        "hasgroups": true
+        "hasgroups": true,
+        "hasparticipants": true,
+        "config": "{}"
     }
 }}
-<div class="mod_classroomtoolbox-groupgen row mx-0" data-region="groups">
+<div class="mod_classroomtoolbox-groupgen row mx-0" data-region="groups" data-config="{{config}}">
     <div class="col-lg-4 mb-3" data-region="groupgen-side">
         <div class="card">
             <div class="card-body">
+                {{#hasparticipants}}
+                <div class="mb-3">
+                    <label for="groupgen-nameformat-{{uniqid}}" class="form-label h5">{{#str}} nameshow, mod_classroomtoolbox {{/str}}</label>
+                    <select id="groupgen-nameformat-{{uniqid}}" class="form-select" data-region="groupgen-nameformat">
+                        <option value="full">{{#str}} nameformat_full, mod_classroomtoolbox {{/str}}</option>
+                        <option value="first">{{#str}} nameformat_first, mod_classroomtoolbox {{/str}}</option>
+                        <option value="last">{{#str}} nameformat_last, mod_classroomtoolbox {{/str}}</option>
+                    </select>
+                </div>
+                {{/hasparticipants}}
                 {{#hasgroups}}
                 <fieldset class="mb-3">
                     <legend class="h5">{{#str}} groupgen_filter, mod_classroomtoolbox {{/str}}</legend>

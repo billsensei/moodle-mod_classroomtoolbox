@@ -96,3 +96,30 @@ Feature: Split people into random groups
     And I should see "Group 1" in the "[data-region='groupgen-result']" "css_element"
     When I press "Show names"
     Then "[data-region='groupgen-side']" "css_element" should be visible
+
+  Scenario: The name format can be chosen on the tab and is remembered
+    Given I am on the "Groupie" "classroomtoolbox activity" page logged in as teacher1
+    Then the field "Show names as" matches value "First and last name"
+    When I set the field "Show names as" to "First name only"
+    Then the field "People to split into groups" matches multiline:
+      """
+      Alice
+      Bob
+      Carla
+      Dmitri
+      Visitor
+      """
+    When I press "Generate groups"
+    Then I should see "Dmitri" in the "[data-region='groupgen-result']" "css_element"
+    And I should not see "Ivanov" in the "[data-region='groupgen-result']" "css_element"
+    When I set the field "Show names as" to "Last name only"
+    And I reload the page
+    Then the field "Show names as" matches value "Last name only"
+    And the field "People to split into groups" matches multiline:
+      """
+      Anderson
+      Brown
+      Chen
+      Ivanov
+      Visitor
+      """
