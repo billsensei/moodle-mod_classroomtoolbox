@@ -211,5 +211,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122026, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122027) {
+        // No schema change: the group cards fit the screen in full screen.
+        upgrade_mod_savepoint(true, 2026122027, 'classroomtoolbox');
+    }
+
     return true;
 }

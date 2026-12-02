@@ -196,6 +196,10 @@
 .mod_classroomtoolbox-full [data-region="groups"] > [data-region="groupgen-side"] {
     width: 22rem;
     max-width: 28vw;
+
+    /* On a small screen the settings scroll inside their own panel, so the groups never have to scroll. */
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
 }
 
 /* The wheel is as big as the screen allows: the height left under the tab bar and the buttons, or the column width. */
@@ -204,9 +208,22 @@
     max-width: min(100%, calc(100vh - 17rem));
 }
 
+/* The group cards fill the space beside the settings as a grid. The script sets the font size on the grid so that every
+   group is visible on the screen; everything in the cards is sized in em, so the whole grid grows and shrinks with it. */
+.mod_classroomtoolbox-full [data-region="groups"] > [data-region="groupgen-resultcol"] {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
 .mod_classroomtoolbox-full .mod_classroomtoolbox-groupgen-result {
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 26rem));
-    justify-content: center;
+    --bs-card-cap-padding-y: 0.4em;
+    --bs-card-cap-padding-x: 0.75em;
+    --bs-list-group-item-padding-y: 0.35em;
+    --bs-list-group-item-padding-x: 0.75em;
+
+    grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
+    align-content: center;
+    gap: 0.75em;
     font-size: 1.5rem;
 }
 

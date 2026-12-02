@@ -1,7 +1,4 @@
-# Changes in 0.15.0 (2026-12-02)
+# Changes in 0.15.1 (2026-12-03)
 
-- **Full screen centres every tool.** Name wheel, Group generator, Stopwatch, Timer, Counter and Scoreboard sit in the middle of the screen, across and down. On the Name wheel tab the wheels and the names panel are centred together; with the names hidden the wheel is alone in the middle, and two wheels are the same size.
-- **Name format on the tabs.** A "Show names as" chooser (first and last name, first name only, last name only) on the Name wheel and Group generator tabs, and next to "Add participants" on the Scoreboard tab. It is remembered in the browser; the activity setting "Participant names" is where each tab starts. Changing it on the wheel brings back names that were taken off.
-- **Groups on the tabs.** The group choosers on the Name wheel and Group generator tabs are shown whatever the activity's group mode is, as long as the course has groups. Separate groups mode still limits who sees which group.
-- **Fix:** the wheel, group generator and scoreboard no longer pass all their data in the arguments of `js_call_amd()` (Moodle warns above 1024 characters); it is in a data attribute of the tool instead.
-- New string `nameshow`; the help of `nameformat` is updated. Upgrade step for this version (no schema change). New tests: Behat (name format on each tab, groups without a group mode, centring in full screen) and PHPUnit (all formats, groups without a group mode).
+- **Full screen: the Group generator shows every group on the screen.** The generated groups are laid out as a grid (several columns) instead of one tall column, and the text grows or shrinks so that all groups are visible without scrolling, whether there are 3 groups or 50. It adjusts again when the screen size changes or when Hide names is used. On a small screen the settings panel scrolls inside itself so the groups never have to.
+- New Behat scenario: 12 groups in full screen are all on the screen, in a grid (fails on 0.15.0). Upgrade step for this version (no schema change).

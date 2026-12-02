@@ -46,6 +46,41 @@ Feature: Every tool sits in the middle of the screen in full screen
     When I click on "Hide names" "button" in the "[data-region='groups']" "css_element"
     Then "[data-region='groupgen-result']" should be centred across in "[data-region='tool-panel'][data-tool='groups']"
 
+  Scenario: Many groups are laid out as a grid and all of them fit on the screen
+    When I click on "Group generator" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    And I set the field "People to split into groups" to multiline:
+      """
+      Ann
+      Ben
+      Cat
+      Dan
+      Eve
+      Fay
+      Gus
+      Hal
+      Ida
+      Jon
+      Kim
+      Lee
+      Mia
+      Ned
+      Oli
+      Pat
+      Quy
+      Rae
+      Sam
+      Tia
+      Uma
+      Val
+      Wes
+      Zoe
+      """
+    And I set the field "Amount" to "12"
+    And I press "Generate groups"
+    Then all the generated groups should be visible on the screen in a grid
+    When I click on "Hide names" "button" in the "[data-region='groups']" "css_element"
+    Then all the generated groups should be visible on the screen in a grid
+
   Scenario: The stopwatch sits in the middle
     When I click on "Stopwatch" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     Then "[data-region='stopwatch']" should be centred across and down in "[data-region='tool-panel'][data-tool='stopwatch']"

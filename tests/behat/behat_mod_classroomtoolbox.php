@@ -300,6 +300,37 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Check that every generated group card is inside the window and that the cards form a grid, not one column.
+     *
+     * @Then /^all the generated groups should be visible on the screen in a grid$/
+     */
+    public function all_generated_groups_should_be_visible_in_a_grid(): void {
+        $this->wait_for_pending_js();
+        // The cards slide in one after another; measure them where they come to rest.
+        $this->getSession()->wait(8000, 'document.getAnimations().length === 0');
+        $found = json_decode($this->evaluate_script(
+            'JSON.stringify((function() {' .
+            ' var rects = [...document.querySelectorAll(".mod_classroomtoolbox-groupgen-card")].map(function(card) {' .
+            '  var r = card.getBoundingClientRect();' .
+            '  return {top: r.top, bottom: r.bottom, left: r.left, right: r.right}; });' .
+            ' return {count: rects.length, height: window.innerHeight, width: window.innerWidth,' .
+            '  columns: new Set(rects.map(function(r) { return Math.round(r.left); })).size,' .
+            '  outside: rects.filter(function(r) { return r.top < -1 || r.left < -1 || r.bottom > window.innerHeight + 1' .
+            '   || r.right > window.innerWidth + 1; }).length,' .
+            '  font: getComputedStyle(document.querySelector("[data-region=groupgen-result]")).fontSize,' .
+            '  bottom: Math.max.apply(null, rects.map(function(r) { return Math.round(r.bottom); }))}; })())'
+        ));
+        if ($found->count < 2 || $found->outside > 0 || $found->columns < 2) {
+            throw new ExpectationException(
+                'Not all of the ' . $found->count . ' groups are visible in a grid: ' . $found->outside .
+                ' are outside the ' . $found->width . 'x' . $found->height . ' window, in ' . $found->columns .
+                ' column(s); text ' . $found->font . ', lowest edge ' . $found->bottom . '.',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
      * Check that the generated groups are coloured, each differently.
      *
      * @Then /^the generated groups should have different background colours$/

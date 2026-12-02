@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.1 - 2026-12-03
+
+- Full screen, Group generator: the generated groups are a grid (several columns) instead of one tall column, and the text is sized so that every group is visible on the screen without scrolling (3 groups or 50). It is fitted again when the screen size changes or Hide names is used; the grid is measured without a scrollbar, which would otherwise narrow it and make it taller. On a small screen the settings panel scrolls inside itself.
+- The Hide names button is shown before the groups are drawn, so the groups are fitted to the room that is left under it.
+- New Behat scenario: 12 groups in full screen are all visible, in a grid. Upgrade step for this version number (no schema change).
+
 ## 0.15.0 - 2026-12-02
 
 - Full screen: every tool (Name wheel, Group generator, Stopwatch, Timer, Counter, Scoreboard) now sits in the middle of the screen, across and down. The wheels and the names panel are centred together; with the names hidden the wheel is alone in the middle. Two wheels are the same size.
