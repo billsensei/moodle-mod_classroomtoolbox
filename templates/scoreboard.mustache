@@ -54,7 +54,6 @@
                 {{#hasgroupgen}}
                 <button type="button" class="btn btn-secondary" data-action="score-add-generated" disabled
                     aria-describedby="score-generated-hint-{{uniqid}}">{{#str}} score_addgenerated, mod_classroomtoolbox {{/str}}</button>
-                <span class="small text-muted" id="score-generated-hint-{{uniqid}}" data-region="score-generated-hint">{{#str}} score_generatedhint, mod_classroomtoolbox {{/str}}</span>
                 {{/hasgroupgen}}
                 {{#hasparticipants}}
                 <button type="button" class="btn btn-secondary" data-action="score-add-participants">{{#str}} score_addparticipants, mod_classroomtoolbox {{/str}}</button>
@@ -65,6 +64,9 @@
                 </select>
                 {{/hasparticipants}}
             </form>
+            {{#hasgroupgen}}
+            <p class="small text-muted mb-2" id="score-generated-hint-{{uniqid}}" data-region="score-generated-hint">{{#str}} score_generatedhint, mod_classroomtoolbox {{/str}}</p>
+            {{/hasgroupgen}}
             <div class="d-flex flex-wrap align-items-end gap-3">
                 <div>
                     <label for="score-step-{{uniqid}}" class="form-label mb-0">{{#str}} score_step, mod_classroomtoolbox {{/str}}</label>

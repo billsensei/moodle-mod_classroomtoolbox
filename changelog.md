@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.1 - 2026-12-03
+
+- Scoreboard: the hint that goes with "Add generated groups" is under the add buttons instead of between them, so "Add participants" and its name chooser no longer drop onto a second line. New Behat checks for this layout. Upgrade step for this version number (no schema change).
+
 ## 0.16.0 - 2026-12-03
 
 - Scoreboard: a "Clear scoreboard" button next to "Reset scores" removes every team, group and participant (after asking). New AJAX-only service `mod_classroomtoolbox_clear_scores` (capability `mod/classroomtoolbox:managescores`) and the log action `clear`. "Reset scores" still only sets the scores to zero.

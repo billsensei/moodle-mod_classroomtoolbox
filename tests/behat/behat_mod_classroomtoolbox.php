@@ -103,6 +103,49 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Check that one element sits on the same line as another (their tops are within a few pixels).
+     *
+     * @Then /^"(?P<first>[^"]+)" should be on the same line as "(?P<second>[^"]+)"$/
+     * @param string $first CSS selector.
+     * @param string $second CSS selector.
+     */
+    public function should_be_on_the_same_line_as(string $first, string $second): void {
+        $this->wait_for_pending_js();
+        $tops = json_decode($this->evaluate_script(
+            'JSON.stringify([' . json_encode($first) . ', ' . json_encode($second) . '].map(function(css) {' .
+            ' return Math.round(document.querySelector(css).getBoundingClientRect().top); }))'
+        ));
+        if (abs($tops[0] - $tops[1]) > 4) {
+            throw new ExpectationException(
+                '"' . $first . '" is at ' . $tops[0] . ' px and "' . $second . '" at ' . $tops[1] . ' px: not on the same line',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
+     * Check that one element sits below another and is not beside it.
+     *
+     * @Then /^"(?P<lower>[^"]+)" should be below "(?P<upper>[^"]+)"$/
+     * @param string $lower CSS selector of the element that should be lower.
+     * @param string $upper CSS selector of the element that should be higher.
+     */
+    public function should_be_below(string $lower, string $upper): void {
+        $this->wait_for_pending_js();
+        $rects = json_decode($this->evaluate_script(
+            'JSON.stringify([' . json_encode($lower) . ', ' . json_encode($upper) . '].map(function(css) {' .
+            ' var r = document.querySelector(css).getBoundingClientRect(); return {top: r.top, bottom: r.bottom}; }))'
+        ));
+        if ($rects[0]->top < $rects[1]->bottom - 1) {
+            throw new ExpectationException(
+                '"' . $lower . '" (top ' . round($rects[0]->top) . ' px) is not below "' . $upper . '" (bottom ' .
+                round($rects[1]->bottom) . ' px)',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
      * Check the points of one entry.
      *
      * @Then /^the scoreboard score of "(?P<label>(?:[^"]|\\")*)" should be "(?P<score>-?\d+)"$/

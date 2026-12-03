@@ -221,5 +221,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122028, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122029) {
+        // No schema change: the hint under the scoreboard's add buttons moved out of the button row.
+        upgrade_mod_savepoint(true, 2026122029, 'classroomtoolbox');
+    }
+
     return true;
 }

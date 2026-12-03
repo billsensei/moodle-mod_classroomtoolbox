@@ -106,10 +106,14 @@ Feature: Scoreboard
     Given the following "activities" exist:
       | activity         | name  | course | idnumber | tools            | names         |
       | classroomtoolbox | Teams | C1     | tb2      | groups,scoreboard | Guest Speaker |
+    And I change window size to "1920x1080"
     And I am on the "Teams" "classroomtoolbox activity" page logged in as teacher1
     When I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     Then the "Add generated groups" "button" should be disabled
     And I should see "Make groups on the Group generator tab first"
+    # The hint is under the buttons and does not push any of them onto another line.
+    And "[data-region='score-generated-hint']" should be below "[data-action='score-add-participants']"
+    And "[data-action='score-add-generated']" should be on the same line as "[data-action='score-add-participants']"
     When I click on "Group generator" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     And I set the field "Amount" to "2"
     And I press "Generate groups"
