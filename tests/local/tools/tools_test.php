@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(groups::class)]
 #[CoversClass(stopwatch::class)]
 #[CoversClass(timer::class)]
+#[CoversClass(sequence::class)]
 #[CoversClass(counter::class)]
 #[CoversClass(scoreboard::class)]
 /**
@@ -45,6 +46,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @covers \mod_classroomtoolbox\local\tools\groups
  * @covers \mod_classroomtoolbox\local\tools\stopwatch
  * @covers \mod_classroomtoolbox\local\tools\timer
+ * @covers \mod_classroomtoolbox\local\tools\sequence
  * @covers \mod_classroomtoolbox\local\tools\counter
  * @covers \mod_classroomtoolbox\local\tools\scoreboard
  */
@@ -75,6 +77,7 @@ final class tools_test extends \advanced_testcase {
             'groups' => 'data-region="groupgen-names"',
             'stopwatch' => 'data-region="sw-display"',
             'timer' => 'data-region="timer-list"',
+            'sequence' => 'data-region="seq-stage"',
             'counter' => 'data-region="counter-list"',
             'scoreboard' => 'data-region="score-list"',
         ];

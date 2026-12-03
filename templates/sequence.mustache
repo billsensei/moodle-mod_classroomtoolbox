@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_classroomtoolbox/sequence
+
+    The sequence timer tool: a timer made of segments. The segments, the running order and the editor are built by the
+    mod_classroomtoolbox/sequence AMD module from the data-config attribute; the segments are kept in the browser.
+
+    Context variables required for this template:
+    * uniqid - unique string used for element ids
+    * config - the tool's data as a JSON string (words, colour and sound names), read by the AMD module
+
+    Example context (json):
+    {
+        "uniqid": "abc123",
+        "config": "{}"
+    }
+}}
+<div class="mod_classroomtoolbox-sequence" data-region="sequence" data-config="{{config}}">
+    <section class="mod_classroomtoolbox-seq-stage" data-region="seq-stage" aria-label="{{#str}} seq_stagelabel, mod_classroomtoolbox {{/str}}">
+        <div class="mod_classroomtoolbox-seq-top">
+            <h2 class="mod_classroomtoolbox-seq-label" data-region="seq-label"></h2>
+            <p class="mod_classroomtoolbox-seq-position" data-region="seq-position"></p>
+        </div>
+        <div class="mod_classroomtoolbox-seq-countdown" data-region="seq-countdown" role="timer" aria-live="off"></div>
+        <p class="mod_classroomtoolbox-seq-status" data-region="seq-status"></p>
+        <div class="mod_classroomtoolbox-seq-cycle">
+            <div class="mod_classroomtoolbox-seq-bar" data-region="seq-bar" role="progressbar"
+                aria-label="{{#str}} seq_cycle, mod_classroomtoolbox {{/str}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="mod_classroomtoolbox-seq-barfill" data-region="seq-barfill"></div>
+            </div>
+            <p class="mod_classroomtoolbox-seq-cyclelength" data-region="seq-cyclelength"></p>
+        </div>
+        <ol class="mod_classroomtoolbox-seq-order" data-region="seq-order" aria-label="{{#str}} seq_order, mod_classroomtoolbox {{/str}}"></ol>
+        <div class="visually-hidden" role="status" aria-live="polite" data-region="seq-announce"></div>
+        <div class="mod_classroomtoolbox-seq-controls" data-region="seq-controls" role="group"
+            aria-label="{{#str}} seq_stagelabel, mod_classroomtoolbox {{/str}}">
+            <button type="button" class="btn btn-primary" data-action="seq-toggle">{{#str}} seq_start, mod_classroomtoolbox {{/str}}</button>
+            <button type="button" class="btn btn-secondary" data-action="seq-back">{{#str}} seq_back, mod_classroomtoolbox {{/str}}</button>
+            <button type="button" class="btn btn-secondary" data-action="seq-skip">{{#str}} seq_skip, mod_classroomtoolbox {{/str}}</button>
+            <button type="button" class="btn btn-secondary" data-action="seq-reset">{{#str}} seq_reset, mod_classroomtoolbox {{/str}}</button>
+            <button type="button" class="btn btn-secondary" data-action="seq-add30">{{#str}} seq_add30, mod_classroomtoolbox {{/str}}</button>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="seq-sound-{{uniqid}}" data-action="seq-sound" checked>
+                <label class="form-check-label" for="seq-sound-{{uniqid}}">{{#str}} sound, mod_classroomtoolbox {{/str}}</label>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="seq-hide">{{#str}} seq_hidecontrols, mod_classroomtoolbox {{/str}}</button>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm mod_classroomtoolbox-seq-showcontrols" data-action="seq-show" hidden>{{#str}} seq_showcontrols, mod_classroomtoolbox {{/str}}</button>
+    </section>
+    <section class="mod_classroomtoolbox-seq-editor card mt-3" data-region="seq-editor" aria-labelledby="seq-edit-{{uniqid}}">
+        <div class="card-body">
+            <h2 class="h5" id="seq-edit-{{uniqid}}">{{#str}} seq_edit, mod_classroomtoolbox {{/str}}</h2>
+            <p class="text-muted small" data-region="seq-locked" hidden>{{#str}} seq_editlocked, mod_classroomtoolbox {{/str}}</p>
+            <fieldset class="border-0 p-0 m-0" data-region="seq-fields">
+                <legend class="form-label small mb-1">{{#str}} seq_templates, mod_classroomtoolbox {{/str}}</legend>
+                <div class="d-flex flex-wrap gap-2 mb-3" data-region="seq-templates"></div>
+                <div data-region="seq-rows"></div>
+                <div class="d-flex flex-wrap align-items-end gap-3 mt-3">
+                    <button type="button" class="btn btn-secondary" data-action="seq-addsegment">{{#str}} seq_addsegment, mod_classroomtoolbox {{/str}}</button>
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" id="seq-repeat-{{uniqid}}" data-action="seq-repeat">
+                        <label class="form-check-label" for="seq-repeat-{{uniqid}}">{{#str}} seq_repeat, mod_classroomtoolbox {{/str}}</label>
+                    </div>
+                    <div>
+                        <label class="form-label small mb-0" for="seq-warning-{{uniqid}}">{{#str}} seq_warning, mod_classroomtoolbox {{/str}}</label>
+                        <select class="form-select form-select-sm" id="seq-warning-{{uniqid}}" data-action="seq-warning"></select>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+    </section>
+</div>

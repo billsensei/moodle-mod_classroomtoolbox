@@ -26,7 +26,7 @@ Feature: Accessibility checks (axe-core)
       | student1 | GA    |
     And the following "activities" exist:
       | activity         | name    | course | idnumber | tools                                           | groupmode |
-      | classroomtoolbox | Toolbox | C1     | tb1      | wheel,groups,stopwatch,timer,counter,scoreboard | 2         |
+      | classroomtoolbox | Toolbox | C1     | tb1      | wheel,groups,stopwatch,timer,sequence,counter,scoreboard | 2         |
     And the scoreboard of "Toolbox" has these entries:
       | label     | score |
       | Team Red  | 12    |
@@ -74,6 +74,11 @@ Feature: Accessibility checks (axe-core)
     Given I am on the "Toolbox" "classroomtoolbox activity" page logged in as teacher1
     When I click on "Timer" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     And I press "Add timer"
+    Then the "[data-region='toolbox']" "css_element" should meet accessibility standards with "best-practice" extra tests
+
+  Scenario: Sequence timer tab
+    Given I am on the "Toolbox" "classroomtoolbox activity" page logged in as teacher1
+    When I click on "Sequence timer" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     Then the "[data-region='toolbox']" "css_element" should meet accessibility standards with "best-practice" extra tests
 
   Scenario: Counter tab

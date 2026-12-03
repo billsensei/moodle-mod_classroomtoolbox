@@ -44,6 +44,7 @@ Feature: Configure a name wheel
     And the field "id_tool_groups" matches value "1"
     And the field "id_tool_stopwatch" matches value "1"
     And the field "id_tool_timer" matches value "1"
+    And the field "id_tool_sequence" matches value "1"
     And the field "id_tool_counter" matches value "1"
     And the field "id_tool_scoreboard" matches value "1"
 
@@ -57,6 +58,7 @@ Feature: Configure a name wheel
       | id_tool_groups    | 0        |
       | id_tool_stopwatch | 0        |
       | id_tool_timer     | 0        |
+      | id_tool_sequence  | 0        |
       | id_tool_counter   | 0        |
       | id_tool_scoreboard | 0       |
     And I press "Save and display"

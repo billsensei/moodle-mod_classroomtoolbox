@@ -22,7 +22,7 @@ Feature: Every tool sits in the middle of the screen in full screen
       | student3 | C1     | student        |
     And the following "activities" exist:
       | activity         | name    | course | idnumber | tools                                           |
-      | classroomtoolbox | Toolbox | C1     | tb1      | wheel,groups,stopwatch,timer,counter,scoreboard |
+      | classroomtoolbox | Toolbox | C1     | tb1      | wheel,groups,stopwatch,timer,sequence,counter,scoreboard |
     And the scoreboard of "Toolbox" has these entries:
       | label     | score |
       | Team Red  | 12    |
@@ -120,6 +120,14 @@ Feature: Every tool sits in the middle of the screen in full screen
     Then all 8 "[data-region='counter-card']" cards should fill the screen
     When I change window size to "1280x720"
     Then all 8 "[data-region='counter-card']" cards should fill the screen
+
+  Scenario: The sequence timer fills the screen, with a big countdown, also on a smaller screen
+    When I click on "Sequence timer" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    Then all 1 "[data-region='seq-stage']" cards should fill the screen
+    And the text of "[data-region='seq-countdown']" should be at least "180" pixels high
+    When I change window size to "1280x720"
+    Then all 1 "[data-region='seq-stage']" cards should fill the screen
+    And "[data-region='seq-editor']" "css_element" should not be visible
 
   Scenario: The scoreboard sits in the middle
     When I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"

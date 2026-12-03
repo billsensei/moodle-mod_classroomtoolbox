@@ -231,5 +231,11 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122030, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122031) {
+        // No schema change: the new Sequence timer tool is not switched on for existing activities; teachers tick it in
+        // the settings (Tools).
+        upgrade_mod_savepoint(true, 2026122031, 'classroomtoolbox');
+    }
+
     return true;
 }

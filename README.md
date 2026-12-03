@@ -16,6 +16,7 @@ Each tool is a tab. Teachers choose which tools are on in the activity settings 
 | **Group generator** | Split the class into random groups, by number of groups or people per group. |
 | **Stopwatch** | Start, stop, lap and reset, with a lap list. |
 | **Timer** | Countdown timers with preset buttons, a choice of alarm sound for each timer and a flash at the end, up to four timers at once, and a **Start all timers** button. |
+| **Sequence timer** | A timer made of segments, each with a label, a colour and a sound at its end, for example three speakers of two minutes and a "Change groups!" break. Ready-made sequences, a running order, a progress bar and keys. |
 | **Counter** | Up to eight named counters with plus, minus and reset. |
 | **Scoreboard** | Teams or names with points, ranked live; the teacher shows it to the class. |
 
@@ -45,7 +46,7 @@ Each tool is a tab. Teachers choose which tools are on in the activity settings 
 
 ### Settings that are remembered
 
-Each tool remembers its settings in the browser, per activity, so they are still there after a reload: the open tab, the groups ticked on the wheels and the group generator, the group generator's amount and mode, the timers, their lengths and their alarm sounds, the counters and their names, and the scoreboard's points per click. Results, running timers, counter values, the names on the wheels and the class list are not saved. **Counter names are saved exactly as the teacher typed them**, so if you name a counter after a student, that name is kept in the browser; on a shared computer, use neutral counter names or clear the browser's site data for this site.
+Each tool remembers its settings in the browser, per activity, so they are still there after a reload: the open tab, the groups ticked on the wheels and the group generator, the group generator's amount and mode, the timers, their lengths and their alarm sounds, the sequence timer's segments (with their labels), its Repeat and warning choices, the counters and their names, and the scoreboard's points per click. Results, running timers, counter values, the names on the wheels and the class list are not saved. **Counter names and the sequence timer's labels are saved exactly as the teacher typed them**, so if you name a counter or a segment after a student, that name is kept in the browser; on a shared computer, use neutral names or clear the browser's site data for this site.
 
 ### Group generator
 
@@ -70,6 +71,17 @@ Start, stop, **Lap** and reset. Time comes from timestamps, so it stays accurate
 - Each timer has an **Alarm sound** dropdown (Hazard siren, Standard beeps, Alarm clock, Klaxon, Futuristic beeps, Duck quack) and a **Try sound** button that plays it even when Sound is off. The choice is remembered per timer. When time is up the chosen sound plays (switch all sounds off with **Sound**) and the card flashes; the end is also announced to screen readers.
 - Up to four timers at once. **Start all timers** starts every timer that is not already running. The browser is asked to keep the screen on while a timer runs.
 
+### Sequence timer
+
+A countdown made of segments, one after the other. Each segment has a **label** shown large above the countdown, a **time**, a **colour** (the whole stage takes that tint; the text colour is chosen for contrast) and a **sound at the end**: Soft chime, Bell, Gong, or one of the timer's alarms, or none. The stage also shows "Segment 2 of 4", the running order (the current segment is outlined) and a progress bar for the whole sequence that you can click to jump to a point.
+
+- **Ready-made sequences**: Three-person talk (three speakers and a "Change groups!" break, repeating), Pair talk, Think-pair-share and a Simple countdown. Edit a segment's label, minutes, seconds, colour and sound, add up to 12 segments, move them up and down and remove them. **Repeat when the last segment ends** makes it go round again; otherwise it stops with "Finished". **Tick in the last seconds** ticks each second of the last 3, 5 or 10 seconds of a segment.
+- **Controls**: Start, Pause and Resume, Back (restarts the segment, or goes to the one before when it has only just begun), Skip, Reset and +30 s, and **Hide controls** (the **Show controls** button brings them back). Keys, when the focus is not in a field or on a button: Space starts and pauses, the right and left arrows skip and go back, R resets, + adds 30 seconds and H hides or shows the controls. The **Sound** switch is the same one as on the other tools.
+- The segments can only be changed from the start, so press **Reset** first. The segments, Repeat and the warning are remembered in the browser, per activity; a running countdown is not.
+- In **Full screen** the stage fills the screen with a very large countdown, and the editor is hidden.
+- A segment changeover flashes once (a still outline when the browser asks for reduced motion), and is announced to screen readers. The browser is asked to keep the screen on while it runs.
+- The idea of a sequence of labelled, coloured segments with changeover sounds comes from the **Fancy Timer** plugin (`mod_fancytimer`) by Adam Jenkins, GNU GPL v3 or later; the Bell, Gong and Soft chime sounds are built the same way as its sounds. The code here was written for this plugin. Fancy Timer has more (a phone remote, your own recordings, saved presets and a timer shared with students); this tool keeps everything in the browser instead.
+
 ### Counter
 
 ![Two named counters](docs/counter.png)
@@ -93,7 +105,7 @@ Every tool is keyboard operable and announces results to screen readers. The whe
 
 ### Privacy
 
-Spins, pairs, groups, laps, timers and counts live only in the open page. The tools' settings (see above) are kept in the browser's own storage on the teacher's computer, not on the server. They never include the class list or the names on the wheels, but counter names are saved as typed, so they could include a name if the teacher types one. The scoreboard stores the labels and points a teacher types in; they are plain text, never tied to a user account, and are removed when the entry or the activity is deleted. The plugin keeps no data linked to a user account, and its privacy provider declares the free text it stores so that it shows in Moodle's privacy registry. Note that "Add participants" copies enrolled users' names onto the scoreboard as plain text: after that they are not tied to the account, so deleting a user does not remove them. Remove the entry (or delete the activity) to erase them, and do not copy in more personal data than you need.
+Spins, pairs, groups, laps, timers and counts live only in the open page. The tools' settings (see above) are kept in the browser's own storage on the teacher's computer, not on the server. They never include the class list or the names on the wheels, but counter names and segment labels are saved as typed, so they could include a name if the teacher types one. The scoreboard stores the labels and points a teacher types in; they are plain text, never tied to a user account, and are removed when the entry or the activity is deleted. The plugin keeps no data linked to a user account, and its privacy provider declares the free text it stores so that it shows in Moodle's privacy registry. Note that "Add participants" copies enrolled users' names onto the scoreboard as plain text: after that they are not tied to the account, so deleting a user does not remove them. Remove the entry (or delete the activity) to erase them, and do not copy in more personal data than you need.
 
 ## Requirements
 

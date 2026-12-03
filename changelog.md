@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 - 2026-12-03
+
+- New tool, Sequence timer: segments with a label, time, colour and end sound run one after the other, with a large countdown, running order, a clickable progress bar, Start/Pause/Resume/Back/Skip/Reset/+30 s, keys, Repeat and an optional tick in the last seconds; four ready-made sequences. Kept in the browser per activity (no table, service or privacy data); full screen fills the screen with a very large countdown. New Soft chime, Bell and Gong sounds. Idea from the Fancy Timer plugin (mod_fancytimer, Adam Jenkins, GNU GPL v3 or later). Upgrade step for this version number (no schema change); existing activities tick the tool in the settings.
+
 ## 0.17.0 - 2026-12-03
 
 - Full screen, Timer and Counter: the cards are a grid that fills the screen, with the text sized so that every timer (up to 4) and counter (up to 8) is visible without scrolling, one card large or many smaller. Fitted again on a screen resize and when a card is added or removed.

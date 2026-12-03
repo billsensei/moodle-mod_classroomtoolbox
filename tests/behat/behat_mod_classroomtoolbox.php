@@ -398,6 +398,41 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Press a key with the focus on the page itself (not in a field), as a teacher at the keyboard would.
+     *
+     * @When /^I send the key "(?P<key>[^"]*)" to the page$/
+     * @param string $key The key: Space, ArrowRight, r and so on.
+     */
+    public function i_send_the_key_to_the_page(string $key): void {
+        $this->evaluate_script(
+            '(function() { document.activeElement && document.activeElement.blur(); var key = ' .
+            json_encode($key === 'Space' ? ' ' : $key) . ';' .
+            ' document.body.dispatchEvent(new KeyboardEvent("keydown", {key: key, bubbles: true, cancelable: true})); })()'
+        );
+        $this->wait_for_pending_js();
+    }
+
+    /**
+     * Check that text is set large enough (the font size of an element in pixels).
+     *
+     * @Then /^the text of "(?P<selector>[^"]*)" should be at least "(?P<size>\d+)" pixels high$/
+     * @param string $selector CSS selector.
+     * @param string $size Smallest font size in pixels.
+     */
+    public function the_text_should_be_at_least_pixels_high(string $selector, string $size): void {
+        $this->wait_for_pending_js();
+        $found = (float) $this->evaluate_script(
+            'parseFloat(getComputedStyle(document.querySelector(' . json_encode($selector) . ')).fontSize)'
+        );
+        if ($found < (int) $size) {
+            throw new ExpectationException(
+                'The text of ' . $selector . ' is ' . $found . ' px, expected at least ' . $size . ' px.',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
      * Check that the cards of a tool all fit on the screen and together fill it (full screen timers, counters).
      *
      * @Then /^all (?P<count>\d+) "(?P<selector>[^"]*)" cards should fill the screen$/

@@ -38,6 +38,7 @@ class toolbox {
             tools\groups::class,
             tools\stopwatch::class,
             tools\timer::class,
+            tools\sequence::class,
             tools\counter::class,
             tools\scoreboard::class,
         ];

@@ -291,9 +291,67 @@ const SOUNDS = {
 export const KINDS = Object.keys(SOUNDS);
 
 /**
+ * One soft sine partial with a slow rise and a long fade, the building block of the bell-like sounds.
+ *
+ * @param {number} frequency Pitch in Hz.
+ * @param {number} delay Seconds from now.
+ * @param {number} attack Seconds to fade in.
+ * @param {number} decay Seconds to fade out after the rise.
+ * @param {number} volume Peak volume from 0 to 1.
+ */
+const partial = (frequency, delay, attack, decay, volume) => {
+    const start = context.currentTime + delay;
+    const osc = context.createOscillator();
+    const gain = context.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + attack + decay);
+    osc.connect(gain);
+    gain.connect(context.destination);
+    osc.start(start);
+    osc.stop(start + attack + decay + 0.02);
+};
+
+/**
+ * Gentle sounds for changeovers, as an alternative to the alarms. The bell and the gong are built from inharmonic
+ * partials (the high ones fade first), a method taken from the Fancy Timer plugin (mod_fancytimer, by Adam Jenkins,
+ * GNU GPL v3 or later).
+ *
+ * @type {Object<string, Function>}
+ */
+const GENTLE = {
+    // A two-tone cabin call: a high "bing" then a lower "bong".
+    softchime: () => {
+        [[932.33, 0], [739.99, 0.55]].forEach(([frequency, at]) => {
+            partial(frequency, at, 0.01, 1.1, 0.4);
+            partial(frequency * 2, at, 0.01, 0.6, 0.07);
+            partial(frequency * 3, at, 0.01, 0.35, 0.03);
+        });
+    },
+    // A struck bell: the low partials ring longest.
+    bell: () => {
+        [[0.5, 0.18, 3.2], [1, 0.3, 2.8], [1.19, 0.14, 2.2], [1.56, 0.1, 1.8], [2, 0.08, 1.5],
+            [2.74, 0.05, 1.1], [3, 0.04, 0.9], [4.07, 0.03, 0.6]].forEach(([ratio, volume, decay]) => {
+            partial(523.25 * ratio, 0, 0.003, decay, volume);
+        });
+    },
+    // A low gong whose partials swell in one after another.
+    gong: () => {
+        [[1, 0.3], [1.48, 0.16], [1.97, 0.12], [2.44, 0.08], [2.9, 0.06], [3.6, 0.04]].forEach(([ratio, volume], i) => {
+            partial(98 * ratio, 0, 0.25 + i * 0.08, 3.8 - i * 0.3, volume);
+        });
+    },
+};
+
+/** @type {string[]} The ids of every sound a sequence timer can play at a changeover: the gentle ones, then the alarms. */
+export const SEQUENCE_KINDS = [...Object.keys(GENTLE), ...KINDS];
+
+/**
  * Play an alarm sound (for example when a timer ends).
  *
- * @param {string} kind One of KINDS; anything else plays the default.
+ * @param {string} kind One of KINDS or SEQUENCE_KINDS; anything else plays the default.
  * @param {boolean} force Play even when sound is switched off (for a "try this sound" button).
  */
-export const play = (kind, force = false) => guarded(SOUNDS[kind] || SOUNDS[KINDS[0]], force);
+export const play = (kind, force = false) => guarded(SOUNDS[kind] || GENTLE[kind] || SOUNDS[KINDS[0]], force);

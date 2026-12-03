@@ -497,3 +497,191 @@
         max-width: 100%;
     }
 }
+
+/* Sequence timer: one big countdown on a tinted stage, the running order under it and an editor for the segments. */
+.mod_classroomtoolbox-seq-stage {
+    position: relative;
+    padding: 1.5rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.5rem;
+    background-color: var(--bs-body-bg, #fff);
+    text-align: center;
+    transition: background-color 0.3s;
+}
+
+.mod_classroomtoolbox-seq-label {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 600;
+}
+
+.mod_classroomtoolbox-seq-position {
+    margin: 0.25rem 0 0;
+}
+
+.mod_classroomtoolbox-seq-countdown {
+    margin: 0.5rem 0;
+    font-size: clamp(4rem, 18vw, 10rem);
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.mod_classroomtoolbox-seq-status {
+    min-height: 1.5rem;
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}
+
+.mod_classroomtoolbox-seq-bar {
+    height: 1rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background-color: rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+
+.mod_classroomtoolbox-seq-barfill {
+    width: 0;
+    height: 100%;
+    background-color: currentcolor;
+    opacity: 0.75;
+}
+
+.mod_classroomtoolbox-seq-cyclelength {
+    margin: 0.25rem 0 0.75rem;
+    font-size: 0.875rem;
+}
+
+.mod_classroomtoolbox-seq-order {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0;
+    margin: 0 0 1rem;
+    list-style: none;
+}
+
+.mod_classroomtoolbox-seq-order li {
+    padding: 0.25rem 0.75rem;
+    border: 2px solid transparent;
+    border-radius: 2rem;
+    font-size: 0.9rem;
+}
+
+.mod_classroomtoolbox-seq-order li.mod_classroomtoolbox-seq-current {
+    border-color: currentcolor;
+    font-weight: 700;
+}
+
+.mod_classroomtoolbox-seq-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.mod_classroomtoolbox-seq-showcontrols {
+    margin-top: 0.5rem;
+}
+
+/* A changeover flashes once, as a bright wash that fades; with reduced motion it is a still outline instead. */
+@keyframes mod_classroomtoolbox-seq-flash {
+    0% {
+        box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0.75);
+    }
+
+    100% {
+        box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0);
+    }
+}
+
+.mod_classroomtoolbox-seq-stage.mod_classroomtoolbox-seq-flash {
+    animation: mod_classroomtoolbox-seq-flash 1s ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mod_classroomtoolbox-seq-stage {
+        transition: none;
+    }
+
+    .mod_classroomtoolbox-seq-stage.mod_classroomtoolbox-seq-flash {
+        outline: 0.75rem solid currentcolor;
+        outline-offset: -0.75rem;
+        animation: none;
+    }
+}
+
+.mod_classroomtoolbox-seq-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.mod_classroomtoolbox-seq-row > :nth-child(2) {
+    flex: 1 1 14rem;
+}
+
+.mod_classroomtoolbox-seq-row input[type="number"] {
+    width: 5rem;
+}
+
+.mod_classroomtoolbox-seq-row select {
+    width: 11rem;
+}
+
+.mod_classroomtoolbox-seq-num {
+    align-self: center;
+    min-width: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Full screen: the stage fills the screen and the countdown grows with it; the editor is not needed on a projector. */
+.mod_classroomtoolbox-full [data-region="sequence"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    margin-block: 0;
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-seq-stage {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-seq-editor {
+    display: none;
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-seq-label {
+    font-size: clamp(1.5rem, 6vh, 5rem);
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-seq-countdown {
+    /* stylelint-disable-next-line csstree/validator -- min() and clamp() are valid CSS; the linter does not know them. */
+    font-size: clamp(3rem, min(24vh, 24vw), 32rem);
+}
+
+/* On a short screen the countdown has the room, not the note about the whole length. */
+@media (max-height: 700px) {
+    .mod_classroomtoolbox-full .mod_classroomtoolbox-seq-cyclelength {
+        display: none;
+    }
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-seq-order li {
+    font-size: clamp(1rem, 2.6vh, 2rem);
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-seq-bar {
+    height: 1.5rem;
+}
