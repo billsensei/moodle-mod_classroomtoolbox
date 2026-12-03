@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.1 - 2026-12-03
+
+- Lint fix only: the four `clamp()` font sizes added for the Sequence timer carry the same stylelint disable comment as the plugin's other `clamp()` lines, so the Grunt step passes with the newer stylelint of the current Moodle branches. No change on screen. Upgrade step for this version number (no schema change).
+
 ## 0.18.0 - 2026-12-03
 
 - New tool, Sequence timer: segments with a label, time, colour and end sound run one after the other, with a large countdown, running order, a clickable progress bar, Start/Pause/Resume/Back/Skip/Reset/+30 s, keys, Repeat and an optional tick in the last seconds; four ready-made sequences. Kept in the browser per activity (no table, service or privacy data); full screen fills the screen with a very large countdown. New Soft chime, Bell and Gong sounds. Idea from the Fancy Timer plugin (mod_fancytimer, Adam Jenkins, GNU GPL v3 or later). Upgrade step for this version number (no schema change); existing activities tick the tool in the settings.

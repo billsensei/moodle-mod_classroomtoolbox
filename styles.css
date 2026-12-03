@@ -511,6 +511,7 @@
 
 .mod_classroomtoolbox-seq-label {
     margin: 0;
+    /* stylelint-disable-next-line csstree/validator -- clamp() is valid CSS; the linter does not know it. */
     font-size: clamp(1.5rem, 4vw, 3rem);
     font-weight: 600;
 }
@@ -521,6 +522,7 @@
 
 .mod_classroomtoolbox-seq-countdown {
     margin: 0.5rem 0;
+    /* stylelint-disable-next-line csstree/validator -- clamp() is valid CSS; the linter does not know it. */
     font-size: clamp(4rem, 18vw, 10rem);
     font-weight: 700;
     line-height: 1.1;
@@ -663,6 +665,7 @@
 }
 
 .mod_classroomtoolbox-full .mod_classroomtoolbox-seq-label {
+    /* stylelint-disable-next-line csstree/validator -- clamp() is valid CSS; the linter does not know it. */
     font-size: clamp(1.5rem, 6vh, 5rem);
 }
 
@@ -679,6 +682,7 @@
 }
 
 .mod_classroomtoolbox-full .mod_classroomtoolbox-seq-order li {
+    /* stylelint-disable-next-line csstree/validator -- clamp() is valid CSS; the linter does not know it. */
     font-size: clamp(1rem, 2.6vh, 2rem);
 }
 
