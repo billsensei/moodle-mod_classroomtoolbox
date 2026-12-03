@@ -398,6 +398,45 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Check that the cards of a tool all fit on the screen and together fill it (full screen timers, counters).
+     *
+     * @Then /^all (?P<count>\d+) "(?P<selector>[^"]*)" cards should fill the screen$/
+     * @param string $count How many cards there should be.
+     * @param string $selector CSS selector of the cards.
+     */
+    public function all_cards_should_fill_the_screen(string $count, string $selector): void {
+        $this->wait_for_pending_js();
+        $found = json_decode($this->evaluate_script(
+            'JSON.stringify((function() {' .
+            ' var rects = [...document.querySelectorAll(' . json_encode($selector) . ')].map(function(card) {' .
+            '  var r = card.getBoundingClientRect();' .
+            '  return {top: r.top, bottom: r.bottom, left: r.left, right: r.right}; });' .
+            ' var box = document.querySelector("[data-region=toolbox]");' .
+            ' return {count: rects.length, height: window.innerHeight, width: window.innerWidth,' .
+            '  outside: rects.filter(function(r) { return r.top < -1 || r.left < -1 || r.bottom > window.innerHeight + 1' .
+            '   || r.right > window.innerWidth + 1; }).length,' .
+            '  scrolls: box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1,' .
+            '  spanheight: Math.max.apply(null, rects.map(function(r) { return r.bottom; })) -' .
+            '   Math.min.apply(null, rects.map(function(r) { return r.top; })),' .
+            '  spanwidth: Math.max.apply(null, rects.map(function(r) { return r.right; })) -' .
+            '   Math.min.apply(null, rects.map(function(r) { return r.left; }))}; })())'
+        ));
+        // The columns come in whole steps, so the cards fill the screen in one direction at least and most of it in the other.
+        $heightshare = $found->spanheight / $found->height;
+        $widthshare = $found->spanwidth / $found->width;
+        $toosmall = max($heightshare, $widthshare) < 0.85 || min($heightshare, $widthshare) < 0.3;
+        if ($found->count != $count || $found->outside > 0 || $found->scrolls || $toosmall) {
+            throw new ExpectationException(
+                'Expected ' . $count . ' cards filling the ' . $found->width . 'x' . $found->height . ' screen without ' .
+                'scrolling, found ' . $found->count . ': ' . $found->outside . ' outside the window, ' .
+                ($found->scrolls ? 'the tool scrolls, ' : '') . 'they span ' . round($found->spanwidth) . 'x' .
+                round($found->spanheight) . '.',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
      * Check that the generated groups are coloured, each differently.
      *
      * @Then /^the generated groups should have different background colours$/

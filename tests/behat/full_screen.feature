@@ -95,6 +95,32 @@ Feature: Every tool sits in the middle of the screen in full screen
     Then "[data-region='counter']" should be centred down in "[data-region='tool-panel'][data-tool='counter']"
     And "[data-region='counter-list'] .card" should be centred across in "[data-region='tool-panel'][data-tool='counter']"
 
+  Scenario: One timer fills the screen, and so do four, also on a smaller screen
+    When I click on "Timer" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    Then all 1 "[data-region='timer-card']" cards should fill the screen
+    When I press "Add timer"
+    And I press "Add timer"
+    And I press "Add timer"
+    Then all 4 "[data-region='timer-card']" cards should fill the screen
+    When I change window size to "1280x720"
+    Then all 4 "[data-region='timer-card']" cards should fill the screen
+    When I press "Remove timer (Timer 4)"
+    Then all 3 "[data-region='timer-card']" cards should fill the screen
+
+  Scenario: One counter fills the screen, and so do eight, also on a smaller screen
+    When I click on "Counter" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    Then all 1 "[data-region='counter-card']" cards should fill the screen
+    When I press "Add counter"
+    And I press "Add counter"
+    And I press "Add counter"
+    And I press "Add counter"
+    And I press "Add counter"
+    And I press "Add counter"
+    And I press "Add counter"
+    Then all 8 "[data-region='counter-card']" cards should fill the screen
+    When I change window size to "1280x720"
+    Then all 8 "[data-region='counter-card']" cards should fill the screen
+
   Scenario: The scoreboard sits in the middle
     When I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     Then "[data-region='scoreboard']" should be centred across and down in "[data-region='tool-panel'][data-tool='scoreboard']"

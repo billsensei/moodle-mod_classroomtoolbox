@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0 - 2026-12-03
+
+- Full screen, Timer and Counter: the cards are a grid that fills the screen, with the text sized so that every timer (up to 4) and counter (up to 8) is visible without scrolling, one card large or many smaller. Fitted again on a screen resize and when a card is added or removed.
+- The fitting code of the Group generator moved to a shared AMD module (`fullfit`) used by the Group generator, Timer and Counter; it also checks that nothing sticks out to the side. New Behat scenarios for timers and counters in full screen. Upgrade step for this version number (no schema change).
+
 ## 0.16.1 - 2026-12-03
 
 - Scoreboard: the hint that goes with "Add generated groups" is under the add buttons instead of between them, so "Add participants" and its name chooser no longer drop onto a second line. New Behat checks for this layout. Upgrade step for this version number (no schema change).

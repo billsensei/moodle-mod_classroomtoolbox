@@ -1,6 +1,11 @@
 This files describes API changes in /mod/classroomtoolbox/*,
 information provided here is intended especially for developers.
 
+=== 0.17.0 ===
+* New AMD module mod_classroomtoolbox/fullfit (fitter() and keepFitted()) that sizes the font of a card grid in full
+  screen so that all cards are visible; used by groups.js, timer.js and counter.js. Full screen styles for
+  [data-region="timer-list"] and [data-region="counter-list"] are in styles.css.
+
 === 0.16.0 ===
 * New AJAX-only external function mod_classroomtoolbox_clear_scores (\mod_classroomtoolbox\external\clear_scores,
   capability mod/classroomtoolbox:managescores) that removes every scoreboard entry, with a "Clear scoreboard" button

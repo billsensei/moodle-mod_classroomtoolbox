@@ -22,6 +22,7 @@
  */
 
 import {readableText} from 'mod_classroomtoolbox/colour';
+import * as fullfit from 'mod_classroomtoolbox/fullfit';
 import * as store from 'mod_classroomtoolbox/store';
 
 /**
@@ -104,37 +105,8 @@ export const init = () => {
     let lastGroups = [];
 
     // In full screen every group has to be visible without scrolling: the cards are laid out as a grid and the text
-    // is made as large as the screen allows, then smaller until the whole grid fits. The grid is sized in em, so a
-    // smaller text also lets more columns fit.
-    const toolbox = root.closest('[data-region="toolbox"]');
-    const panel = root.closest('[data-region="tool-panel"]');
-    const fit = () => {
-        resultEl.style.fontSize = '';
-        if (!toolbox || !panel || !toolbox.classList.contains('mod_classroomtoolbox-full') || panel.hidden
-                || resultEl.children.length === 0) {
-            return;
-        }
-        // While measuring there is no scrollbar: a scrollbar narrows the grid, puts it in fewer columns and makes it
-        // taller, so a size that fits without one would then be judged too big.
-        const overflow = toolbox.style.overflow;
-        toolbox.style.overflow = 'hidden';
-        const room = panel.clientHeight - (resultEl.parentElement.offsetHeight - resultEl.offsetHeight) - 4;
-        let low = 8;
-        let high = 40;
-        while (high - low > 0.5) {
-            const size = (low + high) / 2;
-            resultEl.style.fontSize = size + 'px';
-            // It fits when the grid is within the room and nothing makes the tool scroll (a scrollbar would narrow the
-            // grid, put it in fewer columns and make it taller).
-            if (resultEl.scrollHeight <= room && panel.scrollHeight <= panel.clientHeight + 1) {
-                low = size;
-            } else {
-                high = size;
-            }
-        }
-        resultEl.style.fontSize = low + 'px';
-        toolbox.style.overflow = overflow;
-    };
+    // is made as large as the screen allows, then smaller until the whole grid fits (see mod_classroomtoolbox/fullfit).
+    const fit = fullfit.fitter(resultEl);
 
     // Hide or show the names panel so the groups can use the whole width of the screen.
     const setNamesHidden = (hide) => {
@@ -328,11 +300,5 @@ export const init = () => {
     reset();
 
     // Fit the groups again when the screen changes: full screen on or off, a window resize, or the tab being shown.
-    if (panel && window.ResizeObserver) {
-        let frame = 0;
-        new ResizeObserver(() => {
-            window.cancelAnimationFrame(frame);
-            frame = window.requestAnimationFrame(fit);
-        }).observe(panel);
-    }
+    fullfit.keepFitted(resultEl, fit);
 };

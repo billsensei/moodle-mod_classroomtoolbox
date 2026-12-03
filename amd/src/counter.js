@@ -21,6 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import * as fullfit from 'mod_classroomtoolbox/fullfit';
 import * as store from 'mod_classroomtoolbox/store';
 
 const MAX_COUNTERS = 8;
@@ -41,6 +42,9 @@ export const init = (config) => {
     const addButton = root.querySelector('[data-action="counter-add"]');
     const fill = (text, value) => text.replace('{$a}', () => value);
     let created = 0;
+
+    // In full screen the counters fill the screen: the text is sized so that every counter is visible.
+    fullfit.keepFitted(list, fullfit.fitter(list, {max: 64}), true);
 
     // Remember how many counters there are and what they are called (not their values).
     const saveSettings = () => {

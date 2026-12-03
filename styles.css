@@ -232,8 +232,9 @@
 }
 
 .mod_classroomtoolbox-full .mod_classroomtoolbox-counter-button {
-    min-width: 7rem;
-    font-size: 3rem;
+    min-width: 2.5em;
+    font-size: 2em;
+    line-height: 1.1;
 }
 
 /* Big numbers shared by the stopwatch, timer and counter. */
@@ -268,20 +269,90 @@
     }
 }
 
-/* Full screen: numbers grow with the screen, limited by its width and its height. */
+/* Full screen: the stopwatch number grows with the screen, limited by its width and its height. */
 .mod_classroomtoolbox-full .mod_classroomtoolbox-display {
     /* stylelint-disable-next-line csstree/validator -- min() and clamp() are valid CSS; the linter does not know them. */
     font-size: clamp(4rem, min(24vh, 14vw), 20rem);
 }
 
-.mod_classroomtoolbox-full .mod_classroomtoolbox-timer-card .mod_classroomtoolbox-display {
-    /* stylelint-disable-next-line csstree/validator -- min() and clamp() are valid CSS; the linter does not know them. */
-    font-size: clamp(3rem, 9vw, 9rem);
+/* Timers and counters fill the screen as a grid of cards. The script sets the font size on the list so that every card is
+   visible; everything in the cards is sized in em, so the cards grow and shrink with it (and with the number of cards). */
+.mod_classroomtoolbox-full [data-region="timer-list"],
+.mod_classroomtoolbox-full [data-region="counter-list"] {
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+
+    display: grid;
+    align-content: center;
+    gap: 0.75em;
+    margin: 0;
+    font-size: 1.5rem;
 }
 
-.mod_classroomtoolbox-full .mod_classroomtoolbox-counter .mod_classroomtoolbox-display {
-    /* stylelint-disable-next-line csstree/validator -- min() and clamp() are valid CSS; the linter does not know them. */
-    font-size: clamp(3rem, 8vw, 8rem);
+.mod_classroomtoolbox-full [data-region="timer-list"] {
+    grid-template-columns: repeat(auto-fit, minmax(19em, 1fr));
+}
+
+.mod_classroomtoolbox-full [data-region="counter-list"] {
+    grid-template-columns: repeat(auto-fit, minmax(13em, 1fr));
+}
+
+.mod_classroomtoolbox-full [data-region="timer-list"] > *,
+.mod_classroomtoolbox-full [data-region="counter-list"] > * {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mod_classroomtoolbox-full [data-region="timer-list"] .card,
+.mod_classroomtoolbox-full [data-region="counter-list"] .card {
+    --bs-card-spacer-y: 0.6em;
+    --bs-card-spacer-x: 0.75em;
+    --bs-progress-height: 0.6em;
+}
+
+.mod_classroomtoolbox-full [data-region="timer-list"] .btn,
+.mod_classroomtoolbox-full [data-region="counter-list"] .btn {
+    --bs-btn-padding-y: 0.3em;
+    --bs-btn-padding-x: 0.7em;
+    --bs-btn-font-size: 1em;
+}
+
+.mod_classroomtoolbox-full [data-region="timer-list"] .btn-sm,
+.mod_classroomtoolbox-full [data-region="counter-list"] .btn-sm {
+    --bs-btn-font-size: 0.8em;
+}
+
+.mod_classroomtoolbox-full [data-region="timer-list"] .form-control,
+.mod_classroomtoolbox-full [data-region="timer-list"] .form-select,
+.mod_classroomtoolbox-full [data-region="counter-list"] .form-control {
+    padding: 0.3em 0.6em;
+    font-size: 1em;
+}
+
+.mod_classroomtoolbox-full [data-region="counter-list"] .form-control-lg {
+    font-size: 1.3em;
+}
+
+.mod_classroomtoolbox-full [data-region="timer-list"] .form-select-sm {
+    font-size: 0.85em;
+}
+
+.mod_classroomtoolbox-full [data-region="timer-list"] .mod_classroomtoolbox-narrow-input {
+    width: 5em;
+}
+
+.mod_classroomtoolbox-full [data-region="timer-list"] .h5 {
+    font-size: 1.2em;
+}
+
+.mod_classroomtoolbox-full [data-region="timer-list"] .mod_classroomtoolbox-display {
+    font-size: 4.5em;
+}
+
+.mod_classroomtoolbox-full [data-region="counter-list"] .mod_classroomtoolbox-display {
+    font-size: 5em;
 }
 
 .mod_classroomtoolbox-laps {

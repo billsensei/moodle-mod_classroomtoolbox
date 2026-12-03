@@ -8,7 +8,7 @@ A Moodle activity with classroom tools shown as tabs, **for the teacher to use o
 
 ## Tools
 
-Each tool is a tab. Teachers choose which tools are on in the activity settings (Tools). With only one tool on, there is no tab bar. Every tool has a **Full screen** button for projecting it onto a classroom screen: the tool fills the screen, sits in the middle of it, and the wheel, the big numbers and the group cards grow to match. In the Group generator every group is shown as a grid on the screen, however many there are, with the text sized to fit.
+Each tool is a tab. Teachers choose which tools are on in the activity settings (Tools). With only one tool on, there is no tab bar. Every tool has a **Full screen** button for projecting it onto a classroom screen: the tool fills the screen, sits in the middle of it, and the wheel, the big numbers and the cards grow to match. The Group generator, Timer and Counter show every group, timer or counter on the screen at once, however many there are, with the text sized to fit.
 
 | Tool | What it does |
 |---|---|

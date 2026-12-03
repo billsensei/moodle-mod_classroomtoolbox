@@ -226,5 +226,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122029, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122030) {
+        // No schema change: in full screen the timers and counters are fitted to the screen.
+        upgrade_mod_savepoint(true, 2026122030, 'classroomtoolbox');
+    }
+
     return true;
 }

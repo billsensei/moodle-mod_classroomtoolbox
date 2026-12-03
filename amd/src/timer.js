@@ -21,6 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import * as fullfit from 'mod_classroomtoolbox/fullfit';
 import * as sound from 'mod_classroomtoolbox/sound';
 import * as store from 'mod_classroomtoolbox/store';
 
@@ -54,6 +55,9 @@ export const init = (config) => {
     const strings = config.strings;
     const presets = config.presets;
     const list = root.querySelector('[data-region="timer-list"]');
+
+    // In full screen the timers fill the screen: the text is sized so that every timer is visible.
+    fullfit.keepFitted(list, fullfit.fitter(list, {max: 64}), true);
     const addButton = root.querySelector('[data-action="timer-add"]');
     const soundSwitch = root.querySelector('[data-action="timer-sound"]');
     // The sound preference is shared with the other tools and remembered in this browser.
