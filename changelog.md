@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.2 - 2026-12-03
+
+- Lint fix only: two nested ternary expressions in the Sequence timer's script are lookups, so ESLint of the current Moodle branches reports no warnings (the CI of 0.18.0 and 0.18.1 failed on them). No change on screen or in behaviour. Upgrade step for this version number (no schema change).
+
 ## 0.18.1 - 2026-12-03
 
 - Lint fix only: the four `clamp()` font sizes added for the Sequence timer carry the same stylelint disable comment as the plugin's other `clamp()` lines, so the Grunt step passes with the newer stylelint of the current Moodle branches. No change on screen. Upgrade step for this version number (no schema change).

@@ -242,5 +242,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122032, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122033) {
+        // No schema change: JavaScript lint fix only.
+        upgrade_mod_savepoint(true, 2026122033, 'classroomtoolbox');
+    }
+
     return true;
 }

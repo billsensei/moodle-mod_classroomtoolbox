@@ -280,7 +280,7 @@ export const init = () => {
     const renderControls = () => {
         const has = segments.length > 0;
         const status = state.status;
-        toggleButton.textContent = status === 'running' ? strings.pause : (status === 'paused' ? strings.resume : strings.start);
+        toggleButton.textContent = {running: strings.pause, paused: strings.resume}[status] || strings.start;
         toggleButton.classList.toggle('btn-primary', status !== 'running');
         toggleButton.classList.toggle('btn-secondary', status === 'running');
         toggleButton.disabled = !has;
@@ -288,7 +288,7 @@ export const init = () => {
             act(name).disabled = !has || (status === 'finished' && name !== 'seq-back');
         });
         act('seq-reset').disabled = !has || (status === 'idle' && state.index === 0);
-        statusEl.textContent = status === 'paused' ? strings.statuspaused : (status === 'finished' ? strings.statusfinished : '');
+        statusEl.textContent = {paused: strings.statuspaused, finished: strings.statusfinished}[status] || '';
         // The segments can only be changed from the start, so a change cannot disturb a countdown.
         const locked = status !== 'idle';
         fieldsEl.disabled = locked;
