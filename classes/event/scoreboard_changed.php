@@ -17,7 +17,7 @@
 namespace mod_classroomtoolbox\event;
 
 /**
- * Event: someone changed the scoreboard (added, removed or scored an entry, or reset the board).
+ * Event: someone changed the scoreboard (added, removed or scored an entry, reset the board or cleared it).
  *
  * @package    mod_classroomtoolbox
  * @copyright  2026 Bill <wrwjpn@gmail.com>

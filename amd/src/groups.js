@@ -222,10 +222,19 @@ export const init = () => {
         fit();
     };
 
+    // Tell the other tools which groups were generated (the scoreboard can import them). They exist only in the open page.
+    const share = () => {
+        root.dispatchEvent(new CustomEvent('mod_classroomtoolbox:groups', {
+            bubbles: true,
+            detail: {groups: lastGroups.map((members) => [...members])},
+        }));
+    };
+
     const generate = () => {
         const names = currentNames();
         if (names.length === 0) {
             lastGroups = [];
+            share();
             resultEl.textContent = '';
             const note = document.createElement('p');
             note.className = 'text-muted';
@@ -239,6 +248,7 @@ export const init = () => {
         // The button first: the groups are fitted to the room that is left under it.
         toggleButton.hidden = false;
         render();
+        share();
         announce(fill(strings.groupgen_generated, lastGroups.length));
     };
 

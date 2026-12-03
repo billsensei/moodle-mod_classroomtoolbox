@@ -69,6 +69,15 @@ export const init = () => {
     let failedPolls = 0;
     let delay = POLL_MS;
     let timer = null;
+    // The groups made on the Group generator tab, for "Add generated groups" (none until the teacher has made some).
+    let generated = [];
+    const addGenerated = root.querySelector('[data-action="score-add-generated"]');
+    const syncGenerated = () => {
+        if (addGenerated) {
+            addGenerated.disabled = generated.length === 0 || entries.length >= config.maxentries;
+            root.querySelector('[data-region="score-generated-hint"]').hidden = generated.length > 0;
+        }
+    };
 
     const step = () => Math.max(1, Math.min(100, parseInt(stepInput ? stepInput.value : '1', 10) || 1));
     // The points-per-click setting and the name format for "Add participants" are remembered in this browser.
@@ -213,9 +222,12 @@ export const init = () => {
                 target.focus();
             }
         }
-        root.querySelectorAll('[data-region="score-add-form"] button, [data-region="score-add-form"] input').forEach((el) => {
+        root.querySelectorAll(
+            '[data-region="score-add-form"] button:not([data-action="score-add-generated"]), [data-region="score-add-form"] input'
+        ).forEach((el) => {
             el.disabled = entries.length >= config.maxentries;
         });
+        syncGenerated();
     };
 
     // Every teacher action is one AJAX call that returns the whole fresh list.
@@ -268,6 +280,22 @@ export const init = () => {
                 call('mod_classroomtoolbox_add_scores', {labels});
             });
         }
+        // Import the groups made on the Group generator tab: one entry per group, with its members in the label.
+        if (addGenerated) {
+            const labelOf = (members, index) => {
+                const full = strings.groupgen_group.replace('{$a}', () => index + 1) + ': ' + members.join(', ');
+                const chars = Array.from(full);
+                return chars.length > config.maxlabel ? chars.slice(0, config.maxlabel - 1).join('') + '\u2026' : full;
+            };
+            const toolbox = root.closest('[data-region="toolbox"]');
+            (toolbox || document).addEventListener('mod_classroomtoolbox:groups', (e) => {
+                generated = e.detail.groups;
+                syncGenerated();
+            });
+            addGenerated.addEventListener('click', () => {
+                call('mod_classroomtoolbox_add_scores', {labels: generated.map(labelOf)});
+            });
+        }
         root.querySelector('[data-action="score-reset"]').addEventListener('click', async() => {
             try {
                 await Notification.saveCancelPromise(
@@ -279,6 +307,19 @@ export const init = () => {
                 return; // Cancelled.
             }
             call('mod_classroomtoolbox_reset_scores', {});
+        });
+        // Remove every team and name, after asking.
+        root.querySelector('[data-action="score-clear"]').addEventListener('click', async() => {
+            try {
+                await Notification.saveCancelPromise(
+                    strings.score_cleartitle,
+                    strings.score_clearquestion,
+                    strings.score_clearconfirm
+                );
+            } catch (e) {
+                return; // Cancelled.
+            }
+            call('mod_classroomtoolbox_clear_scores', {});
         });
     }
 

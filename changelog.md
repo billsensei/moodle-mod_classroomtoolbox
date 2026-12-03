@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 - 2026-12-03
+
+- Scoreboard: a "Clear scoreboard" button next to "Reset scores" removes every team, group and participant (after asking). New AJAX-only service `mod_classroomtoolbox_clear_scores` (capability `mod/classroomtoolbox:managescores`) and the log action `clear`. "Reset scores" still only sets the scores to zero.
+- Scoreboard: an "Add generated groups" button (when the Group generator tool is on) imports the groups made on the Group generator tab as one entry per group, with the members in the label ("Group 1: Ann, Ben, Cat", shortened to 100 characters). The tools share the groups through a `mod_classroomtoolbox:groups` event on the toolbox; nothing about them is stored on the server.
+- New tests: Behat (import of generated groups, clear, cancel, add again) and PHPUnit (service, access, log). Upgrade step for this version number (no schema change).
+
 ## 0.15.1 - 2026-12-03
 
 - Full screen, Group generator: the generated groups are a grid (several columns) instead of one tall column, and the text is sized so that every group is visible on the screen without scrolling (3 groups or 50). It is fitted again when the screen size changes or Hide names is used; the grid is measured without a scrollbar, which would otherwise narrow it and make it taller. On a small screen the settings panel scrolls inside itself.

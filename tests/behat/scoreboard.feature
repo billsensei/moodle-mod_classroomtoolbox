@@ -81,6 +81,65 @@ Feature: Scoreboard
     Then the scoreboard score of "Team Red" should be "0"
     And the scoreboard order should be "Team Red"
 
+  Scenario: The whole scoreboard can be cleared, after asking
+    Given the scoreboard of "Board" has these entries:
+      | label     | score |
+      | Team Red  | 12    |
+      | Team Blue | 7     |
+    And I am on the "Board" "classroomtoolbox activity" page logged in as teacher1
+    And I press "Add participants"
+    And the scoreboard order should be "Team Red, Team Blue, Alice Anderson"
+    When I press "Clear scoreboard"
+    Then I should see "Remove every team and name from the scoreboard?"
+    When I click on "Cancel" "button" in the "Clear the scoreboard" "dialogue"
+    Then the scoreboard order should be "Team Red, Team Blue, Alice Anderson"
+    When I press "Clear scoreboard"
+    And I click on "Clear scoreboard" "button" in the "Clear the scoreboard" "dialogue"
+    Then I should not see "Team Red"
+    And I should not see "Alice Anderson"
+    And I should see "No teams or names yet" in the "[data-region='score-empty']" "css_element"
+    # The buttons still work on the empty board.
+    When I press "Add groups"
+    Then the scoreboard order should be "Group A"
+
+  Scenario: Groups made on the Group generator can be added as one entry per group
+    Given the following "activities" exist:
+      | activity         | name  | course | idnumber | tools            | names         |
+      | classroomtoolbox | Teams | C1     | tb2      | groups,scoreboard | Guest Speaker |
+    And I am on the "Teams" "classroomtoolbox activity" page logged in as teacher1
+    When I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    Then the "Add generated groups" "button" should be disabled
+    And I should see "Make groups on the Group generator tab first"
+    When I click on "Group generator" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    And I set the field "Amount" to "2"
+    And I press "Generate groups"
+    And I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    Then the "Add generated groups" "button" should be enabled
+    And I should not see "Make groups on the Group generator tab first"
+    When I press "Add generated groups"
+    Then the scoreboard names should include "Group 1: | Group 2: | Alice Anderson | Guest Speaker"
+
+  Scenario: A group with many members gets a label that is shortened to fit
+    Given the following "activities" exist:
+      | activity         | name  | course | idnumber | tools             |
+      | classroomtoolbox | Teams | C1     | tb2      | groups,scoreboard |
+    And I am on the "Teams" "classroomtoolbox activity" page logged in as teacher1
+    When I click on "Group generator" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    And I set the field "People to split into groups" to multiline:
+      """
+      Bartholomew Montgomery
+      Wilhelmina Featherstonehaugh
+      Maximilian Throckmorton
+      Persephone Cholmondeley
+      Alexandria Worthington
+      Konstantinos Papadopoulos
+      """
+    And I set the field "Amount" to "1"
+    And I press "Generate groups"
+    And I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    And I press "Add generated groups"
+    Then the scoreboard names should include "Group 1: | …"
+
   Scenario: The live updates can be paused
     Given the scoreboard of "Board" has these entries:
       | label    | score |

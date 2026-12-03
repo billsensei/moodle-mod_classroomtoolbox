@@ -216,5 +216,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122027, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122028) {
+        // No schema change: the new external function mod_classroomtoolbox_clear_scores is registered by the upgrade.
+        upgrade_mod_savepoint(true, 2026122028, 'classroomtoolbox');
+    }
+
     return true;
 }

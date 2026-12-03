@@ -79,6 +79,30 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Check that each of some pieces of text is found in the name of at least one scoreboard entry (the names are in
+     * text boxes for a teacher, so the page text does not include them).
+     *
+     * @Then /^the scoreboard names should include "(?P<texts>(?:[^"]|\\")*)"$/
+     * @param string $texts Pieces of text separated by " | ".
+     */
+    public function the_scoreboard_names_should_include(string $texts): void {
+        $this->wait_for_pending_js();
+        $actual = json_decode($this->evaluate_script(
+            'JSON.stringify([...document.querySelectorAll(\'[data-region="score-list"] li input[data-field="label"]\')]' .
+            '.map(function (input) { return input.value; }))'
+        ));
+        foreach (explode(' | ', $this->escape($texts)) as $text) {
+            $found = array_filter((array) $actual, fn($label) => str_contains($label, $text));
+            if (!$found) {
+                throw new ExpectationException(
+                    'No scoreboard name includes "' . $text . '"; the names are: ' . implode(' | ', (array) $actual),
+                    $this->getSession()
+                );
+            }
+        }
+    }
+
+    /**
      * Check the points of one entry.
      *
      * @Then /^the scoreboard score of "(?P<label>(?:[^"]|\\")*)" should be "(?P<score>-?\d+)"$/

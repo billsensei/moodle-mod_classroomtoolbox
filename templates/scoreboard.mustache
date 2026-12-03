@@ -24,6 +24,7 @@
     * uniqid - unique string used for element ids
     * canmanage - whether the viewer may change the scoreboard
     * hasparticipants - whether to offer "Add participants" (teachers only)
+    * hasgroupgen - whether the Group generator tool is on, so groups made there can be imported
     * hasgroups - whether to offer "Add groups" (teachers only)
     * config - the tool's data as a JSON string (entries, names, words), read by the AMD module
 
@@ -32,6 +33,7 @@
         "uniqid": "abc123",
         "canmanage": true,
         "hasparticipants": true,
+        "hasgroupgen": true,
         "hasgroups": true,
         "config": "{}"
     }
@@ -49,6 +51,11 @@
                 {{#hasgroups}}
                 <button type="button" class="btn btn-secondary" data-action="score-add-groups">{{#str}} score_addgroups, mod_classroomtoolbox {{/str}}</button>
                 {{/hasgroups}}
+                {{#hasgroupgen}}
+                <button type="button" class="btn btn-secondary" data-action="score-add-generated" disabled
+                    aria-describedby="score-generated-hint-{{uniqid}}">{{#str}} score_addgenerated, mod_classroomtoolbox {{/str}}</button>
+                <span class="small text-muted" id="score-generated-hint-{{uniqid}}" data-region="score-generated-hint">{{#str}} score_generatedhint, mod_classroomtoolbox {{/str}}</span>
+                {{/hasgroupgen}}
                 {{#hasparticipants}}
                 <button type="button" class="btn btn-secondary" data-action="score-add-participants">{{#str}} score_addparticipants, mod_classroomtoolbox {{/str}}</button>
                 <select class="form-select w-auto" data-region="score-nameformat" aria-label="{{#str}} nameshow, mod_classroomtoolbox {{/str}}">
@@ -64,6 +71,7 @@
                     <input type="number" id="score-step-{{uniqid}}" class="form-control mod_classroomtoolbox-narrow-input" min="1" max="100" value="1" data-region="score-step">
                 </div>
                 <button type="button" class="btn btn-outline-danger" data-action="score-reset">{{#str}} score_reset, mod_classroomtoolbox {{/str}}</button>
+                <button type="button" class="btn btn-outline-danger" data-action="score-clear">{{#str}} score_clear, mod_classroomtoolbox {{/str}}</button>
             </div>
         </div>
     </div>

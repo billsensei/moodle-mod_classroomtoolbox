@@ -49,6 +49,7 @@ class scoreboard implements tool_interface {
             'canmanage' => $canmanage,
             'hasparticipants' => !empty($suggestions['participants']),
             'hasgroups' => !empty($suggestions['groups']),
+            'hasgroupgen' => in_array('groups', \mod_classroomtoolbox\local\toolbox::parse($record->tools ?? null), true),
             'config' => json_encode([
                 'toolboxid' => (int) $record->id,
                 'canmanage' => $canmanage,
@@ -73,6 +74,10 @@ class scoreboard implements tool_interface {
                     'score_resettitle' => get_string('score_resettitle', 'mod_classroomtoolbox'),
                     'score_resetquestion' => get_string('score_resetquestion', 'mod_classroomtoolbox'),
                     'score_resetconfirm' => get_string('score_resetconfirm', 'mod_classroomtoolbox'),
+                    'score_cleartitle' => get_string('score_cleartitle', 'mod_classroomtoolbox'),
+                    'score_clearquestion' => get_string('score_clearquestion', 'mod_classroomtoolbox'),
+                    'groupgen_group' => get_string('groupgen_group', 'mod_classroomtoolbox'),
+                    'score_clearconfirm' => get_string('score_clearconfirm', 'mod_classroomtoolbox'),
                 ],
             ]),
         ]);

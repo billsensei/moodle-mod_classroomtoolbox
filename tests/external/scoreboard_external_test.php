@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(update_score::class)]
 #[CoversClass(delete_score::class)]
 #[CoversClass(reset_scores::class)]
+#[CoversClass(clear_scores::class)]
 #[CoversClass(scoreboard_changed::class)]
 /**
  * Tests for the scoreboard web services: who may call them, what they return and what they log.
@@ -53,6 +54,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @covers \mod_classroomtoolbox\external\update_score
  * @covers \mod_classroomtoolbox\external\delete_score
  * @covers \mod_classroomtoolbox\external\reset_scores
+ * @covers \mod_classroomtoolbox\external\clear_scores
  * @covers \mod_classroomtoolbox\event\scoreboard_changed
  */
 final class scoreboard_external_test extends \advanced_testcase {
@@ -115,6 +117,12 @@ final class scoreboard_external_test extends \advanced_testcase {
         $list = $this->call(reset_scores::class, [$id]);
         $this->assertSame([0], array_column($list, 'score'));
         $this->assertSame($list, $this->call(get_scores::class, [$id]));
+
+        $this->call(add_scores::class, [$id, ['Green']]);
+        $this->assertCount(2, $this->call(get_scores::class, [$id]));
+        $list = $this->call(clear_scores::class, [$id]);
+        $this->assertSame([], $list);
+        $this->assertSame([], $this->call(get_scores::class, [$id]));
     }
 
     /**
@@ -149,6 +157,7 @@ final class scoreboard_external_test extends \advanced_testcase {
             [update_score::class, [$id, $entry, 'Hacked', 99]],
             [delete_score::class, [$id, $entry]],
             [reset_scores::class, [$id]],
+            [clear_scores::class, [$id]],
         ];
         foreach ($calls as [$class, $args]) {
             try {
@@ -234,12 +243,13 @@ final class scoreboard_external_test extends \advanced_testcase {
         $this->call(update_score::class, [$id, $list[0]['id'], 'Red', 4]);
         $this->call(delete_score::class, [$id, $list[0]['id']]);
         $this->call(reset_scores::class, [$id]);
+        $this->call(clear_scores::class, [$id]);
         $this->call(get_scores::class, [$id]);
         $events = $sink->get_events();
         $sink->close();
 
-        $this->assertCount(5, $events, 'Reading is not logged, the five writes are');
-        $this->assertSame(['add', 'points', 'edit', 'delete', 'reset'], array_map(fn($e) => $e->other['action'], $events));
+        $this->assertCount(6, $events, 'Reading is not logged, the six writes are');
+        $this->assertSame(['add', 'points', 'edit', 'delete', 'reset', 'clear'], array_map(fn($e) => $e->other['action'], $events));
         $this->assertInstanceOf(scoreboard_changed::class, $events[0]);
         $cm = get_coursemodule_from_instance('classroomtoolbox', $id);
         $this->assertEquals(\context_module::instance($cm->id), $events[0]->get_context());

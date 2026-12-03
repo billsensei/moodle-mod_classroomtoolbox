@@ -1,6 +1,15 @@
 This files describes API changes in /mod/classroomtoolbox/*,
 information provided here is intended especially for developers.
 
+=== 0.16.0 ===
+* New AJAX-only external function mod_classroomtoolbox_clear_scores (\mod_classroomtoolbox\external\clear_scores,
+  capability mod/classroomtoolbox:managescores) that removes every scoreboard entry, with a "Clear scoreboard" button
+  (data-action="score-clear" in templates/scoreboard.mustache) and the language strings score_clear, score_clearconfirm,
+  score_clearquestion and score_cleartitle. The scoreboard_changed event gets the action 'clear'.
+* The Group generator dispatches a bubbling CustomEvent 'mod_classroomtoolbox:groups' (detail.groups: array of arrays of names)
+  each time groups are generated; the scoreboard listens for it on the toolbox element for its "Add generated groups"
+  button (data-action="score-add-generated"). New strings score_addgenerated and score_generatedhint.
+
 === 0.12.2 ===
 * With two wheels, one "Spin both wheels" button (data-action="wheel-spinboth" in templates/wheel.mustache) spins both:
   the second wheel starts 500 ms after the first and the winners are shown together in the one dialog. The 0.12.1

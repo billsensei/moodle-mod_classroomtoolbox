@@ -69,4 +69,11 @@ $functions = [
         'ajax' => true,
         'capabilities' => 'mod/classroomtoolbox:managescores',
     ],
+    'mod_classroomtoolbox_clear_scores' => [
+        'classname' => 'mod_classroomtoolbox\external\clear_scores',
+        'description' => 'Remove every scoreboard entry.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'mod/classroomtoolbox:managescores',
+    ],
 ];
