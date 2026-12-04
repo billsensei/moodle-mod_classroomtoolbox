@@ -1,6 +1,11 @@
 This files describes API changes in /mod/classroomtoolbox/*,
 information provided here is intended especially for developers.
 
+=== 0.19.0 ===
+* The group generator's cards have a text box for the group name (class mod_classroomtoolbox-groupgen-name, language string
+  groupgen_renamegroup). The event mod_classroomtoolbox:groups now has detail.names (the group names) next to detail.groups,
+  and is fired again when a name is changed. Nothing is stored on the server.
+
 === 0.18.0 ===
 * New tool \mod_classroomtoolbox\local\tools\sequence (id 'sequence', after 'timer' in the tab order) with the template
   templates/sequence.mustache, the AMD module mod_classroomtoolbox/sequence and the language strings tool_sequence and seq_*.

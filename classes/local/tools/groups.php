@@ -53,6 +53,7 @@ class groups implements tool_interface {
                 'strings' => [
                     'groupgen_peoplecount' => get_string('groupgen_peoplecount', 'mod_classroomtoolbox'),
                     'groupgen_group' => get_string('groupgen_group', 'mod_classroomtoolbox'),
+                    'groupgen_renamegroup' => get_string('groupgen_renamegroup', 'mod_classroomtoolbox'),
                     'groupgen_nonames' => get_string('groupgen_nonames', 'mod_classroomtoolbox'),
                     'groupgen_generated' => get_string('groupgen_generated', 'mod_classroomtoolbox'),
                     'groupgen_copied' => get_string('groupgen_copied', 'mod_classroomtoolbox'),

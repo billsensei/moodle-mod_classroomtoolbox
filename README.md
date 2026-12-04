@@ -13,7 +13,7 @@ Each tool is a tab. Teachers choose which tools are on in the activity settings 
 | Tool | What it does |
 |---|---|
 | **Name wheel** | Spin a wheel of student names; remove the winner or keep them. An **Add second wheel** button splits the names between two wheels and one button spins both, for picking partners. |
-| **Group generator** | Split the class into random groups, by number of groups or people per group. |
+| **Group generator** | Split the class into random groups, by number of groups or people per group. Each group's name can be changed (team names for a challenge). |
 | **Stopwatch** | Start, stop, lap and reset, with a lap list. |
 | **Timer** | Countdown timers with preset buttons, a choice of alarm sound for each timer and a flash at the end, up to four timers at once, and a **Start all timers** button. |
 | **Sequence timer** | A timer made of segments, each with a label, a colour and a sound at its end, for example three speakers of two minutes and a "Change groups!" break. Ready-made sequences, a running order, a progress bar and keys. |
@@ -55,7 +55,8 @@ Each tool remembers its settings in the browser, per activity, so they are still
 - Starts from the same people as the wheel (course participants you are allowed to see, plus typed names); edit the list freely.
 - Choose **Number of groups** or **People per group**, then **Generate groups**. Groups differ in size by at most one person, and the shuffle uses the browser's crypto random source. Each group gets its own colour from the activity's colour scheme.
 - Tick which Moodle groups to include (shown whenever the course has groups, whatever the activity's group mode is), and choose **Show names as** first and last name, first name only or last name only.
-- **Copy groups** puts the result on the clipboard as plain text.
+- **Rename the groups:** the name in each group's card is a text box. Type any name (a team name for a group challenge, a topic) in place of "Group 1"; this works in full screen too. An emptied name goes back to "Group n", a new draw starts again with the default names, and a name can be up to 40 characters. The names are kept only in the open page, like the groups.
+- **Copy groups** puts the result on the clipboard as plain text, with the names you gave. The scoreboard's **Add generated groups** uses them as well.
 
 ### Stopwatch
 

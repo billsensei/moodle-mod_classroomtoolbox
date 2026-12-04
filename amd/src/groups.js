@@ -25,6 +25,9 @@ import {readableText} from 'mod_classroomtoolbox/colour';
 import * as fullfit from 'mod_classroomtoolbox/fullfit';
 import * as store from 'mod_classroomtoolbox/store';
 
+// The longest group name the teacher can type.
+const MAX_NAME = 40;
+
 /**
  * Random float in [0, 1) from the browser's crypto source.
  *
@@ -103,6 +106,8 @@ export const init = () => {
     const sideEl = root.querySelector('[data-region="groupgen-side"]');
     const toggleButton = root.querySelector('[data-action="groupgen-toggle"]');
     let lastGroups = [];
+    // The group names: "Group 1", "Group 2" ... until the teacher types another (a group challenge, team names).
+    let lastNames = [];
 
     // In full screen every group has to be visible without scrolling: the cards are laid out as a grid and the text
     // is made as large as the screen allows, then smaller until the whole grid fits (see mod_classroomtoolbox/fullfit).
@@ -167,6 +172,15 @@ export const init = () => {
         toggleButton.hidden = lastGroups.length === 0;
     };
 
+    // Tell the other tools which groups were generated (the scoreboard can import them), with their names. They exist
+    // only in the open page.
+    const share = () => {
+        root.dispatchEvent(new CustomEvent('mod_classroomtoolbox:groups', {
+            bubbles: true,
+            detail: {groups: lastGroups.map((members) => [...members]), names: [...lastNames]},
+        }));
+    };
+
     const render = () => {
         resultEl.textContent = '';
         lastGroups.forEach((members, i) => {
@@ -178,8 +192,48 @@ export const init = () => {
             card.style.color = readableText(background);
             card.style.animationDelay = (i * 0.12) + 's';
             const head = document.createElement('div');
-            head.className = 'card-header bg-transparent fw-bold';
-            head.textContent = fill(strings.groupgen_group, i + 1) + ' (' + members.length + ')';
+            head.className = 'card-header bg-transparent fw-bold d-flex align-items-baseline gap-2';
+            // The name can be changed by typing in it; the number of people stays beside it. It is a box that grows
+            // with its text (the wrapper repeats the text, hidden, to give it its height), so a long name wraps
+            // instead of being cut off on the classroom screen.
+            const nameWrap = document.createElement('span');
+            nameWrap.className = 'mod_classroomtoolbox-groupgen-namewrap';
+            nameWrap.dataset.value = lastNames[i];
+            const nameInput = document.createElement('textarea');
+            nameInput.rows = 1;
+            nameInput.className = 'mod_classroomtoolbox-groupgen-name';
+            nameInput.maxLength = MAX_NAME;
+            nameInput.value = lastNames[i];
+            nameInput.id = 'groupgen-name-' + i + '-' + Math.random().toString(36).slice(2, 8);
+            const nameLabel = document.createElement('label');
+            nameLabel.className = 'visually-hidden';
+            nameLabel.htmlFor = nameInput.id;
+            nameLabel.textContent = fill(strings.groupgen_renamegroup, i + 1);
+            nameWrap.append(nameLabel, nameInput);
+            nameInput.addEventListener('input', () => {
+                // One line of text: a line break (typed or pasted) becomes a space.
+                nameInput.value = nameInput.value.replace(/\s*[\r\n]+\s*/g, ' ');
+                nameWrap.dataset.value = nameInput.value;
+                lastNames[i] = nameInput.value.trim() || fill(strings.groupgen_group, i + 1);
+                share();
+                fit();
+            });
+            nameInput.addEventListener('change', () => {
+                // An emptied name goes back to "Group n".
+                nameInput.value = lastNames[i];
+                nameWrap.dataset.value = lastNames[i];
+                fit();
+            });
+            nameInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    nameInput.blur();
+                }
+            });
+            const count = document.createElement('span');
+            count.className = 'text-nowrap';
+            count.textContent = '(' + members.length + ')';
+            head.append(nameWrap, count);
             const list = document.createElement('ul');
             list.className = 'list-group list-group-flush';
             members.forEach((name) => {
@@ -194,18 +248,12 @@ export const init = () => {
         fit();
     };
 
-    // Tell the other tools which groups were generated (the scoreboard can import them). They exist only in the open page.
-    const share = () => {
-        root.dispatchEvent(new CustomEvent('mod_classroomtoolbox:groups', {
-            bubbles: true,
-            detail: {groups: lastGroups.map((members) => [...members])},
-        }));
-    };
 
     const generate = () => {
         const names = currentNames();
         if (names.length === 0) {
             lastGroups = [];
+            lastNames = [];
             share();
             resultEl.textContent = '';
             const note = document.createElement('p');
@@ -217,6 +265,7 @@ export const init = () => {
         }
         const mode = root.querySelector('input[type="radio"]:checked').value;
         lastGroups = partition(names, mode, parseInt(amountEl.value, 10));
+        lastNames = lastGroups.map((members, i) => fill(strings.groupgen_group, i + 1));
         // The button first: the groups are fitted to the room that is left under it.
         toggleButton.hidden = false;
         render();
@@ -226,7 +275,7 @@ export const init = () => {
 
     const copy = async() => {
         const text = lastGroups
-            .map((members, i) => fill(strings.groupgen_group, i + 1) + '\n' + members.join('\n'))
+            .map((members, i) => lastNames[i] + '\n' + members.join('\n'))
             .join('\n\n');
         try {
             await navigator.clipboard.writeText(text);

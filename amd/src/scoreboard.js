@@ -71,6 +71,8 @@ export const init = () => {
     let timer = null;
     // The groups made on the Group generator tab, for "Add generated groups" (none until the teacher has made some).
     let generated = [];
+    // Their names, as the teacher has typed them on the Group generator tab.
+    let generatedNames = [];
     const addGenerated = root.querySelector('[data-action="score-add-generated"]');
     const syncGenerated = () => {
         if (addGenerated) {
@@ -283,13 +285,15 @@ export const init = () => {
         // Import the groups made on the Group generator tab: one entry per group, with its members in the label.
         if (addGenerated) {
             const labelOf = (members, index) => {
-                const full = strings.groupgen_group.replace('{$a}', () => index + 1) + ': ' + members.join(', ');
+                const name = generatedNames[index] || strings.groupgen_group.replace('{$a}', () => index + 1);
+                const full = name + ': ' + members.join(', ');
                 const chars = Array.from(full);
                 return chars.length > config.maxlabel ? chars.slice(0, config.maxlabel - 1).join('') + '\u2026' : full;
             };
             const toolbox = root.closest('[data-region="toolbox"]');
             (toolbox || document).addEventListener('mod_classroomtoolbox:groups', (e) => {
                 generated = e.detail.groups;
+                generatedNames = e.detail.names || [];
                 syncGenerated();
             });
             addGenerated.addEventListener('click', () => {

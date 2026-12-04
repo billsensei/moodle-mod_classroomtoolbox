@@ -433,6 +433,27 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Check that the whole text of a text box can be read: it is not cut off at the side or at the bottom.
+     *
+     * @Then /^the text in "(?P<selector>[^"]*)" should not be cut off$/
+     * @param string $selector CSS selector of the text box.
+     */
+    public function the_text_should_not_be_cut_off(string $selector): void {
+        $this->wait_for_pending_js();
+        $found = json_decode($this->evaluate_script(
+            'JSON.stringify((function() { var el = document.querySelector(' . json_encode($selector) . ');' .
+            ' return [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]; })())'
+        ));
+        if ($found[0] > 1 || $found[1] > 1) {
+            throw new ExpectationException(
+                'The text in ' . $selector . ' is cut off (' . $found[0] . ' px at the side, ' . $found[1] .
+                ' px at the bottom).',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
      * Check that the cards of a tool all fit on the screen and together fill it (full screen timers, counters).
      *
      * @Then /^all (?P<count>\d+) "(?P<selector>[^"]*)" cards should fill the screen$/

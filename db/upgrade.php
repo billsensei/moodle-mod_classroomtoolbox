@@ -247,5 +247,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122033, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122034) {
+        // No schema change: the generated groups can be renamed in the browser.
+        upgrade_mod_savepoint(true, 2026122034, 'classroomtoolbox');
+    }
+
     return true;
 }

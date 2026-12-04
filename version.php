@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_classroomtoolbox';
-$plugin->version = 2026122033;
+$plugin->version = 2026122034;
 $plugin->requires = 2025041400; // Moodle 5.0.
 $plugin->supported = [500, 503];
 $plugin->maturity = MATURITY_BETA;
-$plugin->release = '0.18.2';
+$plugin->release = '0.19.0';

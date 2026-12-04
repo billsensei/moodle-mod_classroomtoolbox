@@ -123,6 +123,20 @@ Feature: Scoreboard
     When I press "Add generated groups"
     Then the scoreboard names should include "Group 1: | Group 2: | Alice Anderson | Guest Speaker"
 
+  Scenario: Groups that were renamed are added to the scoreboard under their new names
+    Given the following "activities" exist:
+      | activity         | name  | course | idnumber | tools             | names         |
+      | classroomtoolbox | Teams | C1     | tb2      | groups,scoreboard | Guest Speaker |
+    And I change window size to "1920x1080"
+    And I am on the "Teams" "classroomtoolbox activity" page logged in as teacher1
+    When I click on "Group generator" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    And I set the field "Amount" to "2"
+    And I press "Generate groups"
+    And I set the field "Name of group 1" to "Rocket Team"
+    And I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    And I press "Add generated groups"
+    Then the scoreboard names should include "Rocket Team: | Group 2: | Alice Anderson"
+
   Scenario: A group with many members gets a label that is shortened to fit
     Given the following "activities" exist:
       | activity         | name  | course | idnumber | tools             |

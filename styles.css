@@ -484,6 +484,46 @@
     color: inherit;
 }
 
+/*
+ * The group name is a text box that looks like the heading; a dotted line under it shows that it can be changed. It grows
+ * with its text: the wrapper holds a hidden copy of the text in the same cell, so a long name wraps onto more lines.
+ */
+.mod_classroomtoolbox-groupgen-namewrap {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mod_classroomtoolbox-groupgen-namewrap::after {
+    grid-area: 1 / 1;
+    border-bottom: 1px solid transparent;
+    content: attr(data-value) " ";
+    overflow-wrap: anywhere;
+    visibility: hidden;
+    white-space: pre-wrap;
+}
+
+.mod_classroomtoolbox-groupgen-name {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px dotted currentcolor;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    resize: none;
+}
+
+.mod_classroomtoolbox-groupgen-name:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
 /* Short number inputs (minutes, seconds, points per click). */
 .mod_classroomtoolbox-narrow-input {
     width: 6rem;

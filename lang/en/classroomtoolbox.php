@@ -60,6 +60,7 @@ $string['groupgen_nonames'] = 'Add at least one name to make groups.';
 $string['groupgen_none'] = 'No groups';
 $string['groupgen_people'] = 'People to split into groups';
 $string['groupgen_peoplecount'] = '{$a} people';
+$string['groupgen_renamegroup'] = 'Name of group {$a}';
 $string['groupgen_reset'] = 'Reset names';
 $string['groupgen_result'] = 'Generated groups';
 $string['groups'] = 'Groups on the wheel';
