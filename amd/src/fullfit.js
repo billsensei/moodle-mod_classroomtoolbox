@@ -38,11 +38,14 @@
  * @returns {Function} The function that fits the grid.
  */
 export const fitter = (grid, limits = {}) => {
-    const {min = 8, max = 40} = limits;
+    const {min = 8} = limits;
     const toolbox = grid.closest('[data-region="toolbox"]');
     const panel = grid.closest('[data-region="tool-panel"]');
     return () => {
         grid.style.fontSize = '';
+        // A larger text size chosen by the user (the page's base font size) raises the largest size to try.
+        const base = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const max = (limits.max === undefined ? 40 : limits.max) * (base > 16 ? base / 16 : 1);
         if (!toolbox || !panel || !toolbox.classList.contains('mod_classroomtoolbox-full') || panel.hidden
                 || grid.children.length === 0) {
             return;

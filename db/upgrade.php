@@ -277,5 +277,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122038, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122039) {
+        // Version 0.22.1 only changes how the tools follow the page's font and text size; there is no schema change.
+        upgrade_mod_savepoint(true, 2026122039, 'classroomtoolbox');
+    }
+
     return true;
 }

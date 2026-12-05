@@ -638,4 +638,84 @@ class behat_mod_classroomtoolbox extends behat_base {
             throw new ExpectationException("The block of \"$label\" has the colour $actual, expected $colour", $this->getSession());
         }
     }
+
+    /**
+     * Change the font of the whole page, as an accessibility tool does (a style sheet added to the page).
+     *
+     * @When /^I change the page font to "(?P<font>[^"]+)"$/
+     * @param string $font A CSS font-family value.
+     */
+    public function i_change_the_page_font_to(string $font): void {
+        $this->evaluate_script(
+            '(function() {' .
+            ' var style = document.createElement("style");' .
+            ' style.textContent = "body, body * { font-family: " + ' . json_encode($font) . ' + " !important; }";' .
+            ' document.head.appendChild(style); })(); true'
+        );
+        $this->wait_for_pending_js();
+        $this->getSession()->wait(1000);
+    }
+
+    /**
+     * Change the base text size of the page, as an accessibility tool does.
+     *
+     * @When /^I change the page text size to "(?P<size>\d+)" pixels$/
+     * @param string $size The new base font size in pixels.
+     */
+    public function i_change_the_page_text_size_to(string $size): void {
+        $this->evaluate_script('document.documentElement.style.fontSize = "' . (int) $size . 'px"; true');
+        $this->wait_for_pending_js();
+        $this->getSession()->wait(1000);
+    }
+
+    /**
+     * Check which font the wheel was last drawn in.
+     *
+     * @Then /^the wheel text should use the font "(?P<font>[^"]+)"$/
+     * @param string $font A font name that must be in the font-family the wheel used.
+     */
+    public function the_wheel_text_should_use_the_font(string $font): void {
+        $this->wait_for_pending_js();
+        $used = (string) $this->evaluate_script('document.querySelector("[data-region=wheel-canvas]").dataset.fontFamily');
+        if (stripos($used, $font) === false) {
+            throw new ExpectationException('The wheel was drawn in "' . $used . '", not "' . $font . '".', $this->getSession());
+        }
+    }
+
+    /**
+     * Check the size of the text the wheel was last drawn with.
+     *
+     * @Then /^the wheel text should be at least "(?P<size>\d+)" pixels$/
+     * @param string $size The least size in pixels.
+     */
+    public function the_wheel_text_should_be_at_least(string $size): void {
+        $this->wait_for_pending_js();
+        $used = (int) $this->evaluate_script('document.querySelector("[data-region=wheel-canvas]").dataset.fontSize');
+        if ($used < (int) $size) {
+            throw new ExpectationException(
+                'The wheel text is ' . $used . ' px, expected at least ' . $size . ' px.',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
+     * Check that an element is drawn in a font.
+     *
+     * @Then /^"(?P<selector>[^"]+)" should use the font "(?P<font>[^"]+)"$/
+     * @param string $selector CSS selector.
+     * @param string $font A font name that must be in the element's font-family.
+     */
+    public function should_use_the_font(string $selector, string $font): void {
+        $this->wait_for_pending_js();
+        $used = (string) $this->evaluate_script(
+            'getComputedStyle(document.querySelector(' . json_encode($selector) . ')).fontFamily'
+        );
+        if (stripos($used, $font) === false) {
+            throw new ExpectationException(
+                '"' . $selector . '" uses "' . $used . '", not "' . $font . '".',
+                $this->getSession()
+            );
+        }
+    }
 }

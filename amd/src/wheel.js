@@ -36,6 +36,28 @@ const POINTER = Math.PI * 1.5;
 const MIN_TICK_GAP = 28;
 // With two wheels, the second one starts spinning this long (milliseconds) after the first.
 const SECOND_WHEEL_DELAY = 500;
+// The smallest text drawn on a wedge, in pixels (before the user's own text size is applied).
+const MIN_NAME_SIZE = 8;
+
+/**
+ * The font family the page uses, so that the wheel is drawn in the same font as the rest of the page: a font chosen by
+ * the theme or by an accessibility tool (for example a dyslexia-friendly font) then reaches the text on the wheel too.
+ *
+ * @param {HTMLElement} el An element of the wheel.
+ * @returns {string} A CSS font-family value.
+ */
+const pageFont = (el) => getComputedStyle(el).fontFamily || 'sans-serif';
+
+/**
+ * How much larger than the default the user's text size is (the page's base font size against 16 pixels). Never below 1,
+ * because the wheel text is already sized by the wedges.
+ *
+ * @returns {number}
+ */
+const textScale = () => {
+    const base = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return base > 16 ? base / 16 : 1;
+};
 
 /**
  * Make a dialog modal: everything outside it becomes inert (not focusable, hidden from assistive technology), except
@@ -275,6 +297,8 @@ export const init = () => {
             ctx.clearRect(0, 0, size, size);
             const cx = size / 2;
             const r = size / 2 - 4;
+            const family = pageFont(canvas);
+            const scale = textScale();
 
             if (names.length === 0) {
                 ctx.beginPath();
@@ -282,7 +306,7 @@ export const init = () => {
                 ctx.fillStyle = '#e9ecef';
                 ctx.fill();
                 ctx.fillStyle = '#495057';
-                ctx.font = '600 ' + Math.round(size / 24) + 'px sans-serif';
+                ctx.font = '600 ' + Math.round(size / 24) + 'px ' + family;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(strings.empty, cx, cx, r * 1.6);
@@ -290,9 +314,13 @@ export const init = () => {
             }
 
             const seg = TWO_PI / names.length;
-            const fontSize = Math.max(10, Math.min(size / 14, (r * seg) * 0.55));
-            ctx.font = '600 ' + Math.round(fontSize) + 'px sans-serif';
+            // The text follows the user's text size, but never grows beyond what the wedge can hold.
+            const fontSize = Math.max(10, Math.min((size / 14) * scale, (r * seg) * 0.55));
+            const room = r * 0.62;
             ctx.textBaseline = 'middle';
+            // What the last drawing used, for tests and for support.
+            canvas.dataset.fontFamily = family;
+            canvas.dataset.fontSize = String(Math.round(fontSize));
 
             names.forEach((name, i) => {
                 const start = rotation + i * seg;
@@ -319,7 +347,13 @@ export const init = () => {
                 ctx.fillStyle = textColour;
                 ctx.shadowColor = textColour === LIGHT_TEXT ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.5)';
                 ctx.shadowBlur = 2;
-                ctx.fillText(name, r - 14, 0, r * 0.62);
+                // A wider font (or a larger text size) shrinks the name to fit its wedge, instead of squeezing the letters.
+                ctx.font = '600 ' + Math.round(fontSize) + 'px ' + family;
+                const width = ctx.measureText(name).width;
+                if (width > room) {
+                    ctx.font = '600 ' + Math.max(MIN_NAME_SIZE, Math.floor(fontSize * room / width)) + 'px ' + family;
+                }
+                ctx.fillText(name, r - 14, 0, room);
                 ctx.restore();
             });
 
@@ -451,6 +485,24 @@ export const init = () => {
             draw();
         });
         window.addEventListener('resize', draw);
+
+        // Draw again when the page's font or text size changes: a web font that finishes loading, or an accessibility tool
+        // that switches the font or the text size (it changes the classes, the style of the page or its style sheets).
+        let redrawFrame = 0;
+        const redrawLater = () => {
+            window.cancelAnimationFrame(redrawFrame);
+            redrawFrame = window.requestAnimationFrame(draw);
+        };
+        if (document.fonts) {
+            document.fonts.addEventListener('loadingdone', redrawLater);
+            document.fonts.ready.then(redrawLater).catch(() => null);
+        }
+        if (window.MutationObserver) {
+            const watch = new MutationObserver(redrawLater);
+            watch.observe(document.documentElement, {attributes: true, attributeFilter: ['class', 'style', 'lang']});
+            watch.observe(document.body, {attributes: true, attributeFilter: ['class', 'style']});
+            watch.observe(document.head, {childList: true});
+        }
 
         const api = {
             el: unitEl,
