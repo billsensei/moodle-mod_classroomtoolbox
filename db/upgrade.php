@@ -272,5 +272,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122037, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122038) {
+        // Version 0.22.0 only changes how the wheel and the blocks look; there is no schema change.
+        upgrade_mod_savepoint(true, 2026122038, 'classroomtoolbox');
+    }
+
     return true;
 }

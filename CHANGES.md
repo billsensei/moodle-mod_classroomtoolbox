@@ -1,7 +1,5 @@
-# Changes in 0.21.0 (2026-12-05)
+# Changes in 0.22.0 (2026-12-05)
 
-- **Scoreboard: a grid of blocks, like the Group generator.** Every entry is a block in the grid: its name at the top, its points in large type in the middle, and the minus and plus buttons at the bottom. The place number is in the top corner and, for a teacher, a small remove button on the other side. In full screen the blocks share the whole screen and the text is sized so that every block is visible.
-- **Scoreboard: participant names are optional.** Only the group name is needed in a block. "Add generated groups" now adds just the group names; tick the new **Include participant names** box (remembered in the browser) to show the people of each group in small text under the name. The people are kept in a new optional field of the entry, so they no longer count against the 100 characters of the name. Entries without people look exactly as before.
-- **Scoreboard: long names are no longer cut off.** The teacher's name box grows with its text and wraps onto more lines. Enter confirms a name; a line break typed or pasted becomes a space. (From the unreleased 0.20.1.)
-- **Scoreboard: readable on a phone.** The grid has one column on a narrow screen, with the same block. (From the unreleased 0.20.1.)
-- Upgrade step: the scoreboard table gets a `members` column. The `add_scores` and `get_scores` web services gain an optional `members` parameter and field; the backup, restore and privacy declarations include it.
+- **The wheel looks three-dimensional.** The wheel has a light from the top left that makes it a raised dome, a rounded silver rim and a deeper shadow under it, and the Spin button in the middle is a rounded, shaded button.
+- **Rounded, raised boxes.** The coloured blocks and cards (Scoreboard blocks, Group generator groups, timers and counters) have rounder corners, a bright edge on top, a darker edge at the bottom and a soft shadow. The minus and plus buttons on the Scoreboard are shaped like keys and sink when pressed.
+- Only shadows are used for the boxes (no background image), so the text contrast is the same as before. Nothing to set. Upgrade step for this version (no schema change).

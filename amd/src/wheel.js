@@ -323,10 +323,30 @@ export const init = () => {
                 ctx.restore();
             });
 
+            // A light from the top left makes the wheel look like a raised dome: lighter near the light, darker at the far edge.
+            const dome = ctx.createRadialGradient(cx - r * 0.35, cx - r * 0.4, r * 0.05, cx, cx, r);
+            dome.addColorStop(0, 'rgba(255,255,255,0.28)');
+            dome.addColorStop(0.55, 'rgba(255,255,255,0)');
+            dome.addColorStop(1, 'rgba(0,0,0,0.2)');
             ctx.beginPath();
             ctx.arc(cx, cx, r, 0, TWO_PI);
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = '#fff';
+            ctx.fillStyle = dome;
+            ctx.fill();
+
+            // A rounded rim: a light edge on the top left and a darker one at the bottom right.
+            const rim = ctx.createLinearGradient(cx - r, cx - r, cx + r, cx + r);
+            rim.addColorStop(0, '#ffffff');
+            rim.addColorStop(0.5, '#e3e6ea');
+            rim.addColorStop(1, '#9aa1a9');
+            ctx.beginPath();
+            ctx.arc(cx, cx, r - 2, 0, TWO_PI);
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = rim;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, cx, r - 5.5, 0, TWO_PI);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(0,0,0,0.25)';
             ctx.stroke();
         };
 
