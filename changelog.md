@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.21.0 - 2026-12-05
+
+- **Scoreboard: a grid of blocks, like the Group generator.** Every entry is a block in the grid: its name at the top, its points in large type in the middle, and the minus and plus buttons at the bottom. The place number is in the top corner and, for a teacher, a small remove button on the other side. In full screen the blocks share the whole screen and the text is sized so that every block is visible.
+- **Scoreboard: participant names are optional.** Only the group name is needed in a block. "Add generated groups" now adds just the group names; tick the new **Include participant names** box (remembered in the browser) to show the people of each group in small text under the name. The people are kept in a new optional field of the entry, so they no longer count against the 100 characters of the name. Entries without people look exactly as before.
+- **Scoreboard: long names are no longer cut off.** The teacher's name box grows with its text and wraps onto more lines. Enter confirms a name; a line break typed or pasted becomes a space. (From the unreleased 0.20.1.)
+- **Scoreboard: readable on a phone.** The grid has one column on a narrow screen, with the same block. (From the unreleased 0.20.1.)
+- Upgrade step: the scoreboard table gets a `members` column. The `add_scores` and `get_scores` web services gain an optional `members` parameter and field; the backup, restore and privacy declarations include it.
+
+## 0.20.1 - 2026-12-05 (never released separately; included in 0.21.0)
+
+- **Scoreboard: long names are no longer cut off.** The teacher's name box on each entry grows with its text and wraps onto more lines, so an entry made by "Add generated groups" ("Rocket Team: Ann, Ben, Cat, ...") can be read in full, also in full screen. Enter confirms a name, as before; a line break typed or pasted becomes a space.
+- **Scoreboard: readable on a phone.** On a narrow screen (under 576 px) the name has a line of its own and the minus button, the points, the plus button and the remove button sit under it, instead of squeezing the name to a few characters. The points box now has a fixed width, so the name box is wider on every screen.
+- Both were found by the walkthrough of 0.20.0 (problems 1 and 2). Upgrade step for this version (no schema change).
+
 ## 0.20.0 - 2026-12-05
 
 - **Scoreboard: coloured blocks.** Every entry on the scoreboard is a block in one of the colours of the activity's colour scheme, with text that stays readable on it, like the groups on the Group generator tab. The colour follows the order in which the entries were added, not the ranking, so a block keeps its colour while points move it up and down; groups added to an empty board get the same colours as on the Group generator tab. The place number stays on every block.

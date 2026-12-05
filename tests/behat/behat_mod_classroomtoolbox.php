@@ -66,7 +66,7 @@ class behat_mod_classroomtoolbox extends behat_base {
         $this->wait_for_pending_js();
         $actual = json_decode($this->evaluate_script(
             'JSON.stringify([...document.querySelectorAll(\'[data-region="score-list"] li\')].map(function (li) {' .
-            ' var input = li.querySelector(\'input[data-field="label"]\');' .
+            ' var input = li.querySelector(\'[data-field="label"]\');' .
             ' return input ? input.value : li.querySelector(\'.mod_classroomtoolbox-score-label\').textContent; }))'
         ));
         $expected = array_map('trim', explode(',', $this->escape($order)));
@@ -88,7 +88,7 @@ class behat_mod_classroomtoolbox extends behat_base {
     public function the_scoreboard_names_should_include(string $texts): void {
         $this->wait_for_pending_js();
         $actual = json_decode($this->evaluate_script(
-            'JSON.stringify([...document.querySelectorAll(\'[data-region="score-list"] li input[data-field="label"]\')]' .
+            'JSON.stringify([...document.querySelectorAll(\'[data-region="score-list"] li [data-field="label"]\')]' .
             '.map(function (input) { return input.value; }))'
         ));
         foreach (explode(' | ', $this->escape($texts)) as $text) {
@@ -157,7 +157,7 @@ class behat_mod_classroomtoolbox extends behat_base {
         $actual = $this->evaluate_script(
             '(function () { var found = null;' .
             ' document.querySelectorAll(\'[data-region="score-list"] li\').forEach(function (li) {' .
-            ' var input = li.querySelector(\'input[data-field="label"]\');' .
+            ' var input = li.querySelector(\'[data-field="label"]\');' .
             ' var name = input ? input.value : li.querySelector(\'.mod_classroomtoolbox-score-label\').textContent;' .
             ' if (name === ' . json_encode($this->escape($label)) . ') {' .
             ' var points = li.querySelector(\'input[data-field="points"]\');' .
@@ -433,6 +433,26 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Check that an element is wide enough (its width in pixels), for example a name box on a narrow screen.
+     *
+     * @Then /^the width of "(?P<selector>[^"]*)" should be at least "(?P<size>\d+)" pixels$/
+     * @param string $selector CSS selector.
+     * @param string $size Smallest width in pixels.
+     */
+    public function the_width_should_be_at_least_pixels(string $selector, string $size): void {
+        $this->wait_for_pending_js();
+        $found = (float) $this->evaluate_script(
+            'document.querySelector(' . json_encode($selector) . ').getBoundingClientRect().width'
+        );
+        if ($found < (int) $size) {
+            throw new ExpectationException(
+                'The width of ' . $selector . ' is ' . round($found) . ' px, expected at least ' . $size . ' px.',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
      * Check that the whole text of a text box can be read: it is not cut off at the side or at the bottom.
      *
      * @Then /^the text in "(?P<selector>[^"]*)" should not be cut off$/
@@ -471,6 +491,7 @@ class behat_mod_classroomtoolbox extends behat_base {
             ' return {count: rects.length, height: window.innerHeight, width: window.innerWidth,' .
             '  outside: rects.filter(function(r) { return r.top < -1 || r.left < -1 || r.bottom > window.innerHeight + 1' .
             '   || r.right > window.innerWidth + 1; }).length,' .
+            '  first: rects[0], last: rects[rects.length - 1],' .
             '  scrolls: box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1,' .
             '  spanheight: Math.max.apply(null, rects.map(function(r) { return r.bottom; })) -' .
             '   Math.min.apply(null, rects.map(function(r) { return r.top; })),' .
@@ -486,7 +507,7 @@ class behat_mod_classroomtoolbox extends behat_base {
                 'Expected ' . $count . ' cards filling the ' . $found->width . 'x' . $found->height . ' screen without ' .
                 'scrolling, found ' . $found->count . ': ' . $found->outside . ' outside the window, ' .
                 ($found->scrolls ? 'the tool scrolls, ' : '') . 'they span ' . round($found->spanwidth) . 'x' .
-                round($found->spanheight) . '.',
+                round($found->spanheight) . '. First ' . json_encode($found->first) . ', last ' . json_encode($found->last) . '.',
                 $this->getSession()
             );
         }

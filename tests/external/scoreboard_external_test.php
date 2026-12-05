@@ -213,7 +213,10 @@ final class scoreboard_external_test extends \advanced_testcase {
                 $class::execute($this->toolbox->id, $otherlist[0]['id'], ...$extra);
                 $this->fail($class . ' reached an entry of another toolbox');
             } catch (\dml_missing_record_exception $e) {
-                $this->assertSame([['id' => $otherlist[0]['id'], 'label' => 'Theirs', 'score' => 0]], scores::get_all($other->id));
+                $this->assertSame(
+                    [['id' => $otherlist[0]['id'], 'label' => 'Theirs', 'members' => '', 'score' => 0]],
+                    scores::get_all($other->id)
+                );
             }
         }
     }

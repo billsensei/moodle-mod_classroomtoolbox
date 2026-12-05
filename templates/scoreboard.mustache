@@ -54,6 +54,10 @@
                 {{#hasgroupgen}}
                 <button type="button" class="btn btn-secondary" data-action="score-add-generated" disabled
                     aria-describedby="score-generated-hint-{{uniqid}}">{{#str}} score_addgenerated, mod_classroomtoolbox {{/str}}</button>
+                <div class="form-check mb-0 align-self-center">
+                    <input class="form-check-input" type="checkbox" id="score-members-{{uniqid}}" data-region="score-includemembers">
+                    <label class="form-check-label" for="score-members-{{uniqid}}">{{#str}} score_includemembers, mod_classroomtoolbox {{/str}}</label>
+                </div>
                 {{/hasgroupgen}}
                 {{#hasparticipants}}
                 <button type="button" class="btn btn-secondary" data-action="score-add-participants">{{#str}} score_addparticipants, mod_classroomtoolbox {{/str}}</button>

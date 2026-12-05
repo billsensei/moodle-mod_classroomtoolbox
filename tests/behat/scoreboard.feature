@@ -53,7 +53,7 @@ Feature: Scoreboard
     And I am on the "Board" "classroomtoolbox activity" page logged in as teacher1
     When I set the field with xpath "//input[@data-field='points' and @aria-label='Points for Team Red']" to "42"
     Then the scoreboard score of "Team Red" should be "42"
-    When I set the field with xpath "//input[@data-field='label']" to "Crimson"
+    When I set the field with xpath "//textarea[@data-field='label']" to "Crimson"
     Then the scoreboard order should be "Crimson"
     And the scoreboard score of "Crimson" should be "42"
 
@@ -121,7 +121,31 @@ Feature: Scoreboard
     Then the "Add generated groups" "button" should be enabled
     And I should not see "Make groups on the Group generator tab first"
     When I press "Add generated groups"
-    Then the scoreboard names should include "Group 1: | Group 2: | Alice Anderson | Guest Speaker"
+    Then the scoreboard names should include "Group 1 | Group 2"
+    # Only the group names are put on the scoreboard, unless "Include participant names" is ticked.
+    And I should not see "Alice Anderson" in the "[data-region='score-list']" "css_element"
+    And I should not see "Guest Speaker" in the "[data-region='score-list']" "css_element"
+
+  Scenario: The participant names of the groups can be added to the blocks as well
+    Given the following "activities" exist:
+      | activity         | name  | course | idnumber | tools             | names         |
+      | classroomtoolbox | Teams | C1     | tb2      | groups,scoreboard | Guest Speaker |
+    And I change window size to "1920x1080"
+    And I am on the "Teams" "classroomtoolbox activity" page logged in as teacher1
+    When I click on "Group generator" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    And I set the field "Amount" to "2"
+    And I press "Generate groups"
+    And I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    Then the field "Include participant names" matches value ""
+    When I click on "Include participant names" "checkbox"
+    And I press "Add generated groups"
+    Then the scoreboard names should include "Group 1 | Group 2"
+    And I should see "Alice Anderson" in the "[data-region='score-list']" "css_element"
+    And I should see "Guest Speaker" in the "[data-region='score-list']" "css_element"
+    # The choice is remembered in this browser.
+    When I reload the page
+    And I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    Then the field "Include participant names" matches value "1"
 
   Scenario: Groups that were renamed are added to the scoreboard under their new names
     Given the following "activities" exist:
@@ -135,7 +159,7 @@ Feature: Scoreboard
     And I set the field "Name of group 1" to "Rocket Team"
     And I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     And I press "Add generated groups"
-    Then the scoreboard names should include "Rocket Team: | Group 2: | Alice Anderson"
+    Then the scoreboard names should include "Rocket Team | Group 2"
 
   Scenario: Every entry is a coloured block, in the colours of the Group generator, and keeps its colour when the order changes
     Given I am on the "Board" "classroomtoolbox activity" page logged in as teacher1
@@ -150,7 +174,47 @@ Feature: Scoreboard
     And the scoreboard block of "Team Green" should have the colour "rgb(238, 178, 17)"
     And the scoreboard block of "Team Red" should have the colour "rgb(51, 105, 232)"
 
-  Scenario: A group with many members gets a label that is shortened to fit
+  Scenario: A long name wraps in its box instead of being cut off
+    Given the scoreboard of "Board" has these entries:
+      | label                                                                                 | score |
+      | Rocket Team of Alice Anderson, Bartholomew Montgomery, Wilhelmina Featherstonehaugh   | 3     |
+    When I am on the "Board" "classroomtoolbox activity" page logged in as teacher1
+    Then the text in "[data-region='score-list'] [data-field='label']" should not be cut off
+
+  Scenario: The entries are blocks in a grid, with the points in the middle and the buttons at the bottom
+    Given the scoreboard of "Board" has these entries:
+      | label     | score |
+      | Team Red  | 12    |
+      | Team Blue | 9     |
+      | Team Green | 7    |
+    And I change window size to "1920x1080"
+    When I am on the "Board" "classroomtoolbox activity" page logged in as teacher1
+    Then "[data-region='score-list'] li:nth-child(2)" should be on the same line as "[data-region='score-list'] li:nth-child(1)"
+    And "[data-region='score-list'] li:nth-child(3)" should be on the same line as "[data-region='score-list'] li:nth-child(1)"
+    # In each block the name is at the top, the points are in the middle and the buttons are at the bottom.
+    And "[data-region='score-list'] li:first-child [data-field='points']" should be below "[data-region='score-list'] li:first-child [data-field='label']"
+    And "[data-region='score-list'] li:first-child [data-action='score-up']" should be below "[data-region='score-list'] li:first-child [data-field='points']"
+    And "[data-region='score-list'] li:first-child [data-action='score-down']" should be on the same line as "[data-region='score-list'] li:first-child [data-action='score-up']"
+    And "[data-region='score-list'] li:first-child [data-field='points']" should be centred across in "[data-region='score-list'] li:first-child"
+
+  Scenario: Only the name is needed in a block, and the people in the team are optional
+    Given the scoreboard of "Board" has these entries:
+      | label     | score |
+      | Team Red  | 12    |
+    And I am on the "Board" "classroomtoolbox activity" page logged in as teacher1
+    Then I should not see "Alice Anderson"
+    And the scoreboard score of "Team Red" should be "12"
+
+  Scenario: On a narrow screen the blocks stay readable
+    Given the scoreboard of "Board" has these entries:
+      | label     | score |
+      | Team Blue | 3     |
+    And I change window size to "500x900"
+    When I am on the "Board" "classroomtoolbox activity" page logged in as teacher1
+    Then the width of "[data-region='score-list'] [data-field='label']" should be at least "150" pixels
+    And "[data-region='score-list'] .mod_classroomtoolbox-score-controls" should be below "[data-field='label']"
+
+  Scenario: A long list of people is shortened to fit
     Given the following "activities" exist:
       | activity         | name  | course | idnumber | tools             |
       | classroomtoolbox | Teams | C1     | tb2      | groups,scoreboard |
@@ -158,18 +222,35 @@ Feature: Scoreboard
     When I click on "Group generator" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     And I set the field "People to split into groups" to multiline:
       """
-      Bartholomew Montgomery
-      Wilhelmina Featherstonehaugh
-      Maximilian Throckmorton
-      Persephone Cholmondeley
-      Alexandria Worthington
-      Konstantinos Papadopoulos
+      Bartholomew Montgomery A
+      Bartholomew Montgomery B
+      Bartholomew Montgomery C
+      Bartholomew Montgomery D
+      Bartholomew Montgomery E
+      Bartholomew Montgomery F
+      Bartholomew Montgomery G
+      Bartholomew Montgomery H
+      Bartholomew Montgomery I
+      Bartholomew Montgomery J
+      Bartholomew Montgomery K
+      Bartholomew Montgomery L
+      Bartholomew Montgomery M
+      Bartholomew Montgomery N
+      Bartholomew Montgomery O
+      Bartholomew Montgomery P
+      Bartholomew Montgomery Q
+      Bartholomew Montgomery R
+      Bartholomew Montgomery S
+      Bartholomew Montgomery T
+      Bartholomew Montgomery U
       """
     And I set the field "Amount" to "1"
     And I press "Generate groups"
     And I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    And I click on "Include participant names" "checkbox"
     And I press "Add generated groups"
-    Then the scoreboard names should include "Group 1: | …"
+    Then the scoreboard names should include "Group 1"
+    And I should see "…" in the "[data-region='score-list']" "css_element"
 
   Scenario: The live updates can be paused
     Given the scoreboard of "Board" has these entries:

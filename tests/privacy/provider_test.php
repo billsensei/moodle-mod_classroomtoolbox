@@ -54,7 +54,7 @@ final class provider_test extends provider_testcase {
         }
         $this->assertSame(['classroomtoolbox', 'classroomtoolbox_scores'], array_keys($items));
         $this->assertSame(['names'], array_keys($items['classroomtoolbox']->get_privacy_fields()));
-        $this->assertSame(['label', 'score'], array_keys($items['classroomtoolbox_scores']->get_privacy_fields()));
+        $this->assertSame(['label', 'members', 'score'], array_keys($items['classroomtoolbox_scores']->get_privacy_fields()));
         foreach ($items as $item) {
             $this->assertTrue(get_string_manager()->string_exists($item->get_summary(), 'mod_classroomtoolbox'));
             foreach ($item->get_privacy_fields() as $key) {

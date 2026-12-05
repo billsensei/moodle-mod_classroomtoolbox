@@ -1,5 +1,7 @@
-# Changes in 0.20.0 (2026-12-05)
+# Changes in 0.21.0 (2026-12-05)
 
-- **Scoreboard: coloured blocks.** Every entry on the scoreboard is a block in one of the colours of the activity's colour scheme, with text that stays readable on it, like the groups on the Group generator tab. The colour follows the order in which the entries were added, not the ranking, so a block keeps its colour while points move it up and down; groups added to an empty board get the same colours as on the Group generator tab. The place number stays on every block.
-- **Timer and Counter: always in the middle.** A single timer or counter, or a row that is not full, is now centred in the page, as the buttons above them are; in full screen they were already centred. Nothing to set.
-- Upgrade step for this version (no schema change).
+- **Scoreboard: a grid of blocks, like the Group generator.** Every entry is a block in the grid: its name at the top, its points in large type in the middle, and the minus and plus buttons at the bottom. The place number is in the top corner and, for a teacher, a small remove button on the other side. In full screen the blocks share the whole screen and the text is sized so that every block is visible.
+- **Scoreboard: participant names are optional.** Only the group name is needed in a block. "Add generated groups" now adds just the group names; tick the new **Include participant names** box (remembered in the browser) to show the people of each group in small text under the name. The people are kept in a new optional field of the entry, so they no longer count against the 100 characters of the name. Entries without people look exactly as before.
+- **Scoreboard: long names are no longer cut off.** The teacher's name box grows with its text and wraps onto more lines. Enter confirms a name; a line break typed or pasted becomes a space. (From the unreleased 0.20.1.)
+- **Scoreboard: readable on a phone.** The grid has one column on a narrow screen, with the same block. (From the unreleased 0.20.1.)
+- Upgrade step: the scoreboard table gets a `members` column. The `add_scores` and `get_scores` web services gain an optional `members` parameter and field; the backup, restore and privacy declarations include it.

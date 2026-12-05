@@ -26,6 +26,7 @@ import Notification from 'core/notification';
 import Pending from 'core/pending';
 import * as store from 'mod_classroomtoolbox/store';
 import {readableText} from 'mod_classroomtoolbox/colour';
+import * as fullfit from 'mod_classroomtoolbox/fullfit';
 
 const POLL_MS = 5000;
 const MAX_POLL_MS = 30000;
@@ -60,6 +61,8 @@ export const init = () => {
     const canManage = config.canmanage;
     const list = root.querySelector('[data-region="score-list"]');
     const emptyEl = root.querySelector('[data-region="score-empty"]');
+    // In full screen the blocks fill the screen: the text is sized so that every block is visible.
+    fullfit.keepFitted(list, fullfit.fitter(list, {max: 48}), true);
     const liveEl = root.querySelector('[data-region="score-live"]');
     const stepInput = root.querySelector('[data-region="score-step"]');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,7 +88,17 @@ export const init = () => {
     const step = () => Math.max(1, Math.min(100, parseInt(stepInput ? stepInput.value : '1', 10) || 1));
     // The points-per-click setting and the name format for "Add participants" are remembered in this browser.
     const formatSelect = root.querySelector('[data-region="score-nameformat"]');
-    const saveSettings = () => store.save('scoreboard', {step: step(), nameformat: formatSelect ? formatSelect.value : null});
+    const membersBox = root.querySelector('[data-region="score-includemembers"]');
+    const saveSettings = () => store.save('scoreboard', {
+        step: step(),
+        nameformat: formatSelect ? formatSelect.value : null,
+        includemembers: membersBox ? membersBox.checked : false,
+    });
+    if (membersBox) {
+        // Whether "Add generated groups" also copies the people of each group (off to begin with: only the group names).
+        membersBox.checked = store.load('scoreboard').includemembers === true;
+        membersBox.addEventListener('change', saveSettings);
+    }
     if (stepInput) {
         const savedStep = store.load('scoreboard').step;
         if (Number.isInteger(savedStep) && savedStep >= 1 && savedStep <= 100) {
@@ -131,6 +144,9 @@ export const init = () => {
         item.style.backgroundColor = background;
         item.style.color = readableText(background);
 
+        // The top of the block: the place on the left and, for a teacher, the button that removes the entry on the right.
+        const head = document.createElement('div');
+        head.className = 'mod_classroomtoolbox-score-head';
         const rankEl = document.createElement('span');
         rankEl.className = 'mod_classroomtoolbox-score-rank';
         // The digit is for the eyes; the hidden text says "Place 1" to a screen reader.
@@ -141,6 +157,14 @@ export const init = () => {
         spoken.className = 'visually-hidden';
         spoken.textContent = fill(strings.score_rank, rank);
         rankEl.append(digit, spoken);
+        head.append(rankEl);
+
+        // The people in the team, when the entry has them (small text under the name).
+        const peopleEl = entry.members ? document.createElement('p') : null;
+        if (peopleEl) {
+            peopleEl.className = 'mod_classroomtoolbox-score-members';
+            peopleEl.textContent = entry.members;
+        }
 
         if (!canManage) {
             const label = document.createElement('span');
@@ -149,15 +173,36 @@ export const init = () => {
             const points = document.createElement('span');
             points.className = 'mod_classroomtoolbox-score-points';
             points.textContent = String(entry.score);
-            item.append(rankEl, label, points);
+            item.append(head, label);
+            if (peopleEl) {
+                item.append(peopleEl);
+            }
+            item.append(points);
             return item;
         }
 
-        const label = document.createElement('input');
-        label.type = 'text';
+        // The name is a text box that grows with its text (the wrapper repeats the text, hidden, to give it its height),
+        // so a long name wraps onto more lines instead of being cut off.
+        const label = document.createElement('textarea');
+        label.rows = 1;
         label.className = 'form-control mod_classroomtoolbox-score-label';
         label.value = entry.label;
         label.maxLength = config.maxlabel;
+        const labelWrap = document.createElement('span');
+        labelWrap.className = 'mod_classroomtoolbox-score-labelwrap';
+        labelWrap.dataset.value = entry.label;
+        labelWrap.append(label);
+        label.addEventListener('input', () => {
+            // One line of text: a line break (typed or pasted) becomes a space.
+            label.value = label.value.replace(/\s*[\r\n]+\s*/g, ' ');
+            labelWrap.dataset.value = label.value;
+        });
+        label.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                label.blur();
+            }
+        });
         label.setAttribute('aria-label', fill(strings.score_namefor, rank));
         label.dataset.id = String(entry.id);
         label.dataset.field = 'label';
@@ -190,8 +235,17 @@ export const init = () => {
         down.addEventListener('click', () => call('mod_classroomtoolbox_change_score', {id: entry.id, delta: -step()}, entry));
         up.addEventListener('click', () => call('mod_classroomtoolbox_change_score', {id: entry.id, delta: step()}, entry));
         remove.addEventListener('click', () => call('mod_classroomtoolbox_delete_score', {id: entry.id}));
+        head.append(remove);
 
-        item.append(rankEl, label, down, points, up, remove);
+        // The score is in the middle of the block and the minus and plus buttons are at the bottom.
+        const controls = document.createElement('span');
+        controls.className = 'mod_classroomtoolbox-score-controls';
+        controls.append(down, up);
+        item.append(head, labelWrap);
+        if (peopleEl) {
+            item.append(peopleEl);
+        }
+        item.append(points, controls);
         return item;
     };
 
@@ -200,7 +254,10 @@ export const init = () => {
         const refocus = focused && list.contains(focused)
             ? {id: focused.dataset.id, action: focused.dataset.action, field: focused.dataset.field}
             : null;
-        const before = new Map([...list.children].map((li) => [li.dataset.id, li.getBoundingClientRect().top]));
+        const before = new Map([...list.children].map((li) => {
+            const box = li.getBoundingClientRect();
+            return [li.dataset.id, {left: box.left, top: box.top}];
+        }));
 
         list.textContent = '';
         const placed = ranks(entries);
@@ -217,10 +274,12 @@ export const init = () => {
                 if (old === undefined) {
                     return;
                 }
-                const shift = old - li.getBoundingClientRect().top;
-                if (shift) {
+                const box = li.getBoundingClientRect();
+                const shiftX = old.left - box.left;
+                const shiftY = old.top - box.top;
+                if (shiftX || shiftY) {
                     li.style.transition = 'none';
-                    li.style.transform = 'translateY(' + shift + 'px)';
+                    li.style.transform = 'translate(' + shiftX + 'px, ' + shiftY + 'px)';
                     window.requestAnimationFrame(() => {
                         li.style.transition = 'transform 0.4s ease';
                         li.style.transform = '';
@@ -238,7 +297,8 @@ export const init = () => {
             }
         }
         root.querySelectorAll(
-            '[data-region="score-add-form"] button:not([data-action="score-add-generated"]), [data-region="score-add-form"] input'
+            '[data-region="score-add-form"] button:not([data-action="score-add-generated"]),' +
+            ' [data-region="score-add-form"] input:not([data-region="score-includemembers"])'
         ).forEach((el) => {
             el.disabled = entries.length >= config.maxentries;
         });
@@ -295,14 +355,17 @@ export const init = () => {
                 call('mod_classroomtoolbox_add_scores', {labels});
             });
         }
-        // Import the groups made on the Group generator tab: one entry per group, with its members in the label.
+        // Import the groups made on the Group generator tab: one entry per group under its name, and when the box is ticked
+        // the people of the group as well.
         if (addGenerated) {
-            const labelOf = (members, index) => {
-                const name = generatedNames[index] || strings.groupgen_group.replace('{$a}', () => index + 1);
-                const full = name + ': ' + members.join(', ');
-                const chars = Array.from(full);
-                return chars.length > config.maxlabel ? chars.slice(0, config.maxlabel - 1).join('') + '\u2026' : full;
+            const shorten = (text, max) => {
+                const chars = Array.from(text);
+                return chars.length > max ? chars.slice(0, max - 1).join('') + '\u2026' : text;
             };
+            const labelOf = (members, index) => shorten(
+                generatedNames[index] || strings.groupgen_group.replace('{$a}', () => index + 1),
+                config.maxlabel
+            );
             const toolbox = root.closest('[data-region="toolbox"]');
             (toolbox || document).addEventListener('mod_classroomtoolbox:groups', (e) => {
                 generated = e.detail.groups;
@@ -310,7 +373,11 @@ export const init = () => {
                 syncGenerated();
             });
             addGenerated.addEventListener('click', () => {
-                call('mod_classroomtoolbox_add_scores', {labels: generated.map(labelOf)});
+                const args = {labels: generated.map(labelOf)};
+                if (membersBox && membersBox.checked) {
+                    args.members = generated.map((people) => shorten(people.join(', '), config.maxmembers));
+                }
+                call('mod_classroomtoolbox_add_scores', args);
             });
         }
         root.querySelector('[data-action="score-reset"]').addEventListener('click', async() => {

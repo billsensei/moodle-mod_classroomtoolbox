@@ -1,6 +1,20 @@
 This files describes API changes in /mod/classroomtoolbox/*,
 information provided here is intended especially for developers.
 
+=== 0.21.0 ===
+* The scoreboard is a grid: each entry is an li.mod_classroomtoolbox-score-row holding div.mod_classroomtoolbox-score-head
+  (place and, for a teacher, the remove button), the name, an optional p.mod_classroomtoolbox-score-members, the points and
+  span.mod_classroomtoolbox-score-controls (minus and plus only).
+* New optional column classroomtoolbox_scores.members. The external functions mod_classroomtoolbox_add_scores (optional
+  "members" list) and every function that returns entries (new "members" field) are extended; old callers keep working.
+  scores::add() takes an optional list of members; scores::clean_members() and scores::MAX_MEMBERS are new.
+
+=== 0.20.1 (not released separately) ===
+* On the scoreboard the teacher's name of an entry is a textarea (rows 1, data-field="label", class
+  mod_classroomtoolbox-score-label) inside span.mod_classroomtoolbox-score-labelwrap, not an input; the minus button, the
+  points, the plus button and the remove button are inside span.mod_classroomtoolbox-score-controls. Behat steps that
+  looked for input[data-field="label"] use [data-field="label"]. No server side change.
+
 === 0.20.0 ===
 * The scoreboard's config (data-config) has a colors list (the colour scheme of the activity); each row
   (.mod_classroomtoolbox-score-row) gets an inline background and text colour from it, by the order the entries were added.

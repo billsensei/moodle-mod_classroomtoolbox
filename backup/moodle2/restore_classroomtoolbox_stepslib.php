@@ -81,6 +81,7 @@ class restore_classroomtoolbox_activity_structure_step extends restore_activity_
         unset($data->id);
         $data->toolboxid = $this->get_new_parentid('classroomtoolbox');
         $data->label = \mod_classroomtoolbox\local\scores::clean_label((string) $data->label);
+        $data->members = \mod_classroomtoolbox\local\scores::clean_members((string) ($data->members ?? ''));
         $limit = \mod_classroomtoolbox\local\scores::LIMIT;
         $data->score = max(-$limit, min($limit, (int) $data->score));
         // Same limits as adding entries by hand: no empty or repeated names, and no more than the maximum.

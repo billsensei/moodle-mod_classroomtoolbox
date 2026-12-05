@@ -62,6 +62,7 @@ class scoreboard implements tool_interface {
                 'colors' => $scheme['colors'],
                 'maxentries' => scores::MAX_ENTRIES,
                 'maxlabel' => scores::MAX_LABEL,
+                'maxmembers' => scores::MAX_MEMBERS,
                 'strings' => [
                     'score_rank' => get_string('score_rank', 'mod_classroomtoolbox'),
                     'score_empty' => get_string('score_empty', 'mod_classroomtoolbox'),

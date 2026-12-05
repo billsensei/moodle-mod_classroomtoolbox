@@ -132,3 +132,23 @@ Feature: Every tool sits in the middle of the screen in full screen
   Scenario: The scoreboard sits in the middle
     When I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     Then "[data-region='scoreboard']" should be centred across and down in "[data-region='tool-panel'][data-tool='scoreboard']"
+
+  Scenario: Many scoreboard blocks are laid out as a grid and all of them fit on the screen
+    Given the scoreboard of "Toolbox" has these entries:
+      | label      | score |
+      | Team 01    | 1     |
+      | Team 02    | 2     |
+      | Team 03    | 3     |
+      | Team 04    | 4     |
+      | Team 05    | 5     |
+      | Team 06    | 6     |
+      | Team 07    | 7     |
+      | Team 08    | 8     |
+      | Team 09    | 9     |
+      | Team 10    | 10    |
+      | Team 11    | 11    |
+      | Team 12    | 12    |
+    And I am on the "Toolbox" "classroomtoolbox activity" page logged in as teacher1
+    And I switch on the full screen layout
+    When I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    Then all 14 "[data-region='score-list'] li" cards should fill the screen

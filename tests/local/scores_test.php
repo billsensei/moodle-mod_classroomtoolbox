@@ -61,6 +61,20 @@ final class scores_test extends \advanced_testcase {
     }
 
     /**
+     * The optional list of people is cleaned and limited like a label, and is stored with the entry.
+     */
+    public function test_members(): void {
+        $this->resetAfterTest();
+        $toolbox = (object) ['id' => $this->toolbox()];
+        $this->assertSame('Ann, Ben', scores::clean_members("  Ann, \n <b>Ben</b> "));
+        $this->assertSame(scores::MAX_MEMBERS, \core_text::strlen(scores::clean_members(str_repeat('é', 900))));
+        scores::add($toolbox->id, ['Red', 'Blue'], ['Ann, Ben']);
+        $entries = array_column(scores::get_all($toolbox->id), 'members', 'label');
+        $this->assertSame('Ann, Ben', $entries['Red']);
+        $this->assertSame('', $entries['Blue']);
+    }
+
+    /**
      * Adding skips blanks and duplicates (ignoring case), and entries come back highest points first.
      */
     public function test_add_and_order(): void {

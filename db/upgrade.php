@@ -257,5 +257,20 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122035, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122036) {
+        // No schema change: the scoreboard's name boxes wrap and the rows fit a phone.
+        upgrade_mod_savepoint(true, 2026122036, 'classroomtoolbox');
+    }
+
+    if ($oldversion < 2026122037) {
+        // The scoreboard's entries get an optional list of the people in the team.
+        $table = new xmldb_table('classroomtoolbox_scores');
+        $field = new xmldb_field('members', XMLDB_TYPE_CHAR, '500', null, null, null, null, 'label');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2026122037, 'classroomtoolbox');
+    }
+
     return true;
 }

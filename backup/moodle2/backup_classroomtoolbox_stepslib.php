@@ -43,7 +43,11 @@ class backup_classroomtoolbox_activity_structure_step extends backup_activity_st
             'timemodified',
         ]);
         $scores = new backup_nested_element('scores');
-        $score = new backup_nested_element('score', ['id'], ['label', 'score', 'sortorder', 'timecreated', 'timemodified']);
+        $score = new backup_nested_element(
+            'score',
+            ['id'],
+            ['label', 'members', 'score', 'sortorder', 'timecreated', 'timemodified']
+        );
         $classroomtoolbox->add_child($scores);
         $scores->add_child($score);
 

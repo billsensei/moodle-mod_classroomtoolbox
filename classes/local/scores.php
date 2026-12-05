@@ -32,6 +32,9 @@ class scores {
     /** @var int Longest label, in characters. */
     public const MAX_LABEL = 100;
 
+    /** @var int Longest list of members, in characters. */
+    public const MAX_MEMBERS = 500;
+
     /** @var int Points are kept between minus and plus this value. */
     public const LIMIT = 999999;
 
@@ -50,10 +53,21 @@ class scores {
     }
 
     /**
+     * Tidy the optional list of the people in a team: strip tags, collapse white space, trim and shorten.
+     *
+     * @param string $members Raw text.
+     * @return string Possibly empty.
+     */
+    public static function clean_members(string $members): string {
+        $members = trim(preg_replace('/\s+/u', ' ', strip_tags($members)));
+        return \core_text::substr($members, 0, self::MAX_MEMBERS);
+    }
+
+    /**
      * The entries, highest points first.
      *
      * @param int $toolboxid Toolbox instance id.
-     * @return array[] Each with id, label, score.
+     * @return array[] Each with id, label, members (empty when there are none), score.
      */
     public static function get_all(int $toolboxid): array {
         global $DB;
@@ -62,6 +76,7 @@ class scores {
         return array_values(array_map(fn($row) => [
             'id' => (int) $row->id,
             'label' => $row->label,
+            'members' => (string) ($row->members ?? ''),
             'score' => (int) $row->score,
         ], $rows));
     }
@@ -86,16 +101,17 @@ class scores {
      *
      * @param int $toolboxid Toolbox instance id.
      * @param string[] $labels Raw labels.
+     * @param string[] $members Optional text for each label (the people in the team), in the same order as the labels.
      * @return int How many were added.
      */
-    public static function add(int $toolboxid, array $labels): int {
+    public static function add(int $toolboxid, array $labels, array $members = []): int {
         // One adder at a time per toolbox, so simultaneous requests cannot go past the size limit or add a name twice.
         $lock = \core\lock\lock_config::get_lock_factory('mod_classroomtoolbox')->get_lock('scores_' . $toolboxid, 10);
         if (!$lock) {
             throw new \moodle_exception('locktimeout');
         }
         try {
-            return self::add_locked($toolboxid, $labels);
+            return self::add_locked($toolboxid, $labels, $members);
         } finally {
             $lock->release();
         }
@@ -106,9 +122,10 @@ class scores {
      *
      * @param int $toolboxid Toolbox instance id.
      * @param string[] $labels Raw labels.
+     * @param string[] $members Optional text for each label, in the same order.
      * @return int How many were added.
      */
-    private static function add_locked(int $toolboxid, array $labels): int {
+    private static function add_locked(int $toolboxid, array $labels, array $members): int {
         global $DB;
 
         $existing = $DB->get_records(
@@ -126,7 +143,8 @@ class scores {
         $count = count($existing);
         $added = 0;
         $now = time();
-        foreach ($labels as $label) {
+        $members = array_values($members);
+        foreach (array_values($labels) as $position => $label) {
             $label = self::clean_label((string) $label);
             $key = \core_text::strtolower($label);
             if ($label === '' || isset($seen[$key]) || $count >= self::MAX_ENTRIES) {
@@ -135,6 +153,7 @@ class scores {
             $DB->insert_record('classroomtoolbox_scores', (object) [
                 'toolboxid' => $toolboxid,
                 'label' => $label,
+                'members' => self::clean_members((string) ($members[$position] ?? '')),
                 'score' => 0,
                 'sortorder' => ++$next,
                 'timecreated' => $now,

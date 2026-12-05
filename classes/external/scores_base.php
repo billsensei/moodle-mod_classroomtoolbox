@@ -44,6 +44,7 @@ abstract class scores_base extends external_api {
         return new external_multiple_structure(new external_single_structure([
             'id' => new external_value(PARAM_INT, 'Entry id'),
             'label' => new external_value(PARAM_TEXT, 'Team or person name'),
+            'members' => new external_value(PARAM_TEXT, 'The people in the team, or an empty string'),
             'score' => new external_value(PARAM_INT, 'Points'),
         ]), 'Entries, highest points first');
     }

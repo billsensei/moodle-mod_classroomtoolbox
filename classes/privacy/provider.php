@@ -48,6 +48,7 @@ class provider implements core_userlist_provider, metadata_provider, request_pro
         ], 'privacy:metadata:classroomtoolbox');
         $collection->add_database_table('classroomtoolbox_scores', [
             'label' => 'privacy:metadata:classroomtoolbox_scores:label',
+            'members' => 'privacy:metadata:classroomtoolbox_scores:members',
             'score' => 'privacy:metadata:classroomtoolbox_scores:score',
         ], 'privacy:metadata:classroomtoolbox_scores');
         return $collection;
