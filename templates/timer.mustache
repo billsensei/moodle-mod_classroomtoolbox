@@ -28,7 +28,7 @@
     }
 }}
 <div class="mod_classroomtoolbox-timer" data-region="timer">
-    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 mb-3">
         <button type="button" class="btn btn-secondary" data-action="timer-add">{{#str}} timer_add, mod_classroomtoolbox {{/str}}</button>
         <button type="button" class="btn btn-primary" data-action="timer-startall">{{#str}} timer_startall, mod_classroomtoolbox {{/str}}</button>
         <div class="form-check form-switch mb-0">
@@ -48,6 +48,6 @@
         </select>
         <button type="button" class="btn btn-outline-secondary btn-sm" data-role="try">{{#str}} timer_trysound, mod_classroomtoolbox {{/str}}</button>
     </template>
-    <div class="row g-3" data-region="timer-list"></div>
+    <div class="row g-3 justify-content-center" data-region="timer-list"></div>
     <div class="visually-hidden" role="status" aria-live="polite" data-region="timer-live"></div>
 </div>

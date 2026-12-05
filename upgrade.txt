@@ -1,6 +1,11 @@
 This files describes API changes in /mod/classroomtoolbox/*,
 information provided here is intended especially for developers.
 
+=== 0.20.0 ===
+* The scoreboard's config (data-config) has a colors list (the colour scheme of the activity); each row
+  (.mod_classroomtoolbox-score-row) gets an inline background and text colour from it, by the order the entries were added.
+  The timer and counter card lists have justify-content-center. No server side change.
+
 === 0.19.0 ===
 * The group generator's cards have a text box for the group name (class mod_classroomtoolbox-groupgen-name, language string
   groupgen_renamegroup). The event mod_classroomtoolbox:groups now has detail.names (the group names) next to detail.groups,

@@ -1,4 +1,5 @@
-# Changes in 0.19.0 (2026-12-04)
+# Changes in 0.20.0 (2026-12-05)
 
-- **Group generator: rename the groups.** The name of each generated group is a text box in the group's card, so the teacher can type any name (a team name for a group challenge, a topic, a colour) instead of "Group 1", "Group 2". It works in the normal and the full-screen layout; the number of people stays beside the name. An emptied name goes back to "Group n", and a new draw starts again with the default names. **Copy groups** and the scoreboard's **Add generated groups** use the new names, for example "Rocket Team: Ann, Ben, Cat". The names live only in the open page, like the generated groups themselves, so nothing is stored on the server. Names can be up to 40 characters.
+- **Scoreboard: coloured blocks.** Every entry on the scoreboard is a block in one of the colours of the activity's colour scheme, with text that stays readable on it, like the groups on the Group generator tab. The colour follows the order in which the entries were added, not the ranking, so a block keeps its colour while points move it up and down; groups added to an empty board get the same colours as on the Group generator tab. The place number stays on every block.
+- **Timer and Counter: always in the middle.** A single timer or counter, or a row that is not full, is now centred in the page, as the buttons above them are; in full screen they were already centred. Nothing to set.
 - Upgrade step for this version (no schema change).

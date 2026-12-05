@@ -137,6 +137,19 @@ Feature: Scoreboard
     And I press "Add generated groups"
     Then the scoreboard names should include "Rocket Team: | Group 2: | Alice Anderson"
 
+  Scenario: Every entry is a coloured block, in the colours of the Group generator, and keeps its colour when the order changes
+    Given I am on the "Board" "classroomtoolbox activity" page logged in as teacher1
+    When I set the field "Team or name (separate several with commas)" to "Team Red, Team Blue, Team Green"
+    And I click on "[data-region='score-add-form'] button[type='submit']" "css_element"
+    Then the scoreboard block of "Team Red" should have the colour "rgb(51, 105, 232)"
+    And the scoreboard block of "Team Blue" should have the colour "rgb(213, 15, 37)"
+    And the scoreboard block of "Team Green" should have the colour "rgb(238, 178, 17)"
+    When I press "Add points to Team Green"
+    And the scoreboard has settled
+    Then the scoreboard order should be "Team Green, Team Red, Team Blue"
+    And the scoreboard block of "Team Green" should have the colour "rgb(238, 178, 17)"
+    And the scoreboard block of "Team Red" should have the colour "rgb(51, 105, 232)"
+
   Scenario: A group with many members gets a label that is shortened to fit
     Given the following "activities" exist:
       | activity         | name  | course | idnumber | tools             |

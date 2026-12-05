@@ -42,6 +42,7 @@ class scoreboard implements tool_interface {
             ? self::suggestions($cm, $record, $context)
             : ['participants' => [], 'participantformats' => [], 'groups' => []];
 
+        $scheme = classroomtoolbox_color_schemes()[classroomtoolbox_clean_color_scheme($record->colorscheme ?? null)];
         // The entries, names and words are too much for the arguments of js_call_amd() (Moodle warns above 1024
         // characters, which a class easily reaches), so the script reads them from a data attribute of the tool.
         $html = $OUTPUT->render_from_template('mod_classroomtoolbox/scoreboard', [
@@ -58,6 +59,7 @@ class scoreboard implements tool_interface {
                 'participantformats' => $suggestions['participantformats'],
                 'nameformat' => classroomtoolbox_clean_name_format($record->nameformat ?? null),
                 'groups' => $suggestions['groups'],
+                'colors' => $scheme['colors'],
                 'maxentries' => scores::MAX_ENTRIES,
                 'maxlabel' => scores::MAX_LABEL,
                 'strings' => [

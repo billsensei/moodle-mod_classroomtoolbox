@@ -47,3 +47,8 @@ Feature: Counters
     Then the field "counter_name_1" matches value "Team Red"
     And the field "counter_name_2" matches value "Counter 2"
     And I should not see "1" in the "output" "css_element"
+
+  Scenario: A single counter is in the middle of the page, not against the left edge
+    Given I change window size to "1920x1080"
+    And I am on the "Counting" "classroomtoolbox activity" page logged in as teacher1
+    Then "[data-region='counter-list'] [data-region='counter-card']" should be centred across in "[data-region='tool-panel'][data-tool='counter']"

@@ -252,5 +252,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122034, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122035) {
+        // No schema change: the scoreboard shows coloured blocks, and the Timer and Counter are centred.
+        upgrade_mod_savepoint(true, 2026122035, 'classroomtoolbox');
+    }
+
     return true;
 }

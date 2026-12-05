@@ -123,3 +123,8 @@ Feature: Countdown timers
     And I press "Start timer"
     And I wait "3" seconds
     Then at least "8" sounds should have been played
+
+  Scenario: A single timer is in the middle of the page, not against the left edge
+    Given I change window size to "1920x1080"
+    And I am on the "Timers" "classroomtoolbox activity" page logged in as teacher1
+    Then "[data-region='timer-list'] .mod_classroomtoolbox-timer-card" should be centred across in "[data-region='tool-panel'][data-tool='timer']"

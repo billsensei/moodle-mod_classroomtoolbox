@@ -596,4 +596,25 @@ class behat_mod_classroomtoolbox extends behat_base {
             ' return getComputedStyle(row).transform === \'none\'; })'
         );
     }
+
+    /**
+     * Check the background colour of a scoreboard entry, found by its label, against an rgb() value.
+     *
+     * @Then /^the scoreboard block of "(?P<label>[^"]*)" should have the colour "(?P<colour>[^"]*)"$/
+     * @param string $label The text of the entry's label.
+     * @param string $colour The expected colour, as the browser writes it: rgb(51, 105, 232).
+     */
+    public function the_scoreboard_block_of_should_have_the_colour(string $label, string $colour): void {
+        $this->wait_for_pending_js();
+        $js = 'return (function (label) {' .
+            ' var rows = Array.from(document.querySelectorAll(".mod_classroomtoolbox-score-row"));' .
+            ' var row = rows.find(function (r) {' .
+            '  var el = r.querySelector(".mod_classroomtoolbox-score-label");' .
+            '  return el && (el.value !== undefined ? el.value : el.textContent) === label; });' .
+            ' return row ? getComputedStyle(row).backgroundColor : "not found"; })(' . json_encode($label) . ')';
+        $actual = (string) $this->getSession()->evaluateScript($js);
+        if ($actual !== $colour) {
+            throw new ExpectationException("The block of \"$label\" has the colour $actual, expected $colour", $this->getSession());
+        }
+    }
 }

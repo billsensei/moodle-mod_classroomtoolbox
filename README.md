@@ -95,6 +95,7 @@ Up to eight counters. Rename each one, then raise, lower or reset it.
 
 - A teacher adds teams or names (several at once, separated by commas), or copies in the Moodle **groups** or the **participants** with one click. Names are copied as plain text and are **not linked to user accounts**.
 - **+** and **−** give or take points; **Points per click** sets the step. You can also type an exact score or rename an entry. **Reset scores** asks first and keeps the entries; **Clear scoreboard** asks first and removes every team and name. **Add generated groups** (when the Group generator tool is on) imports the groups made on the Group generator tab, one entry per group with its members in the name, for example "Group 1: Ann, Ben, Cat".
+- Each entry is a block in one of the colours of the activity's colour scheme, like the groups on the Group generator tab; the colour follows the order the entries were added, so a block keeps its colour when the ranking changes.
 - The board is ranked by points (ties share a place) and re-orders with a short animation. Use **Full screen** to project it.
 - The teacher shows the board to the class on the classroom screen; students do not open it themselves. It refreshes itself every few seconds while the tab is open and visible, so a change by a second teacher appears without reloading.
 - Who may change it: the capability `mod/classroomtoolbox:managescores` (teachers, non-editing teachers and managers by default). Anyone given `mod/classroomtoolbox:view` without it sees the board read-only.

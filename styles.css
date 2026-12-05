@@ -423,9 +423,14 @@
     gap: 0.75rem;
     margin-bottom: 0.5rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--bs-border-color, #dee2e6);
+    border: 1px solid transparent;
     border-radius: 0.5rem;
     background: var(--bs-body-bg, #fff);
+}
+
+/* The remove button is red on white, so it can be seen on a block of any colour. */
+.mod_classroomtoolbox-score-row .btn-outline-danger {
+    background-color: var(--bs-body-bg, #fff);
 }
 
 .mod_classroomtoolbox-score-rank {
@@ -456,8 +461,9 @@
     text-align: center;
 }
 
+/* The first place is marked by its number (and a larger one), not by a colour, because the block's colour is its own. */
 .mod_classroomtoolbox-score-row:first-child .mod_classroomtoolbox-score-rank {
-    color: var(--bs-warning-text-emphasis, #997404);
+    font-size: 2rem;
 }
 
 .mod_classroomtoolbox-full .mod_classroomtoolbox-score-label {

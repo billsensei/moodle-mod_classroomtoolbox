@@ -25,6 +25,7 @@ import Ajax from 'core/ajax';
 import Notification from 'core/notification';
 import Pending from 'core/pending';
 import * as store from 'mod_classroomtoolbox/store';
+import {readableText} from 'mod_classroomtoolbox/colour';
 
 const POLL_MS = 5000;
 const MAX_POLL_MS = 30000;
@@ -113,10 +114,22 @@ export const init = () => {
 
     let call;
 
+    // Each entry is a block in a colour of the activity's colour scheme, as the groups are on the Group generator tab. The
+    // colour follows the order in which the entries were added (not their rank), so a block keeps its colour while the
+    // points move it up and down; groups added to an empty board take the same colours as on the Group generator tab.
+    const colourOf = (entry) => {
+        const colours = config.colors;
+        const position = entries.filter((other) => other.id < entry.id).length;
+        return colours[position % colours.length];
+    };
+
     const buildRow = (entry, rank) => {
         const item = document.createElement('li');
         item.className = 'mod_classroomtoolbox-score-row';
         item.dataset.id = String(entry.id);
+        const background = colourOf(entry);
+        item.style.backgroundColor = background;
+        item.style.color = readableText(background);
 
         const rankEl = document.createElement('span');
         rankEl.className = 'mod_classroomtoolbox-score-rank';
