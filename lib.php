@@ -246,6 +246,53 @@ function classroomtoolbox_delete_instance($id) {
 }
 
 /**
+ * Add the reset options to the course reset form.
+ *
+ * The scoreboards and the typed names can hold the names of real students, so a reset offers to clear them.
+ *
+ * @param MoodleQuickForm $mform The reset form.
+ */
+function classroomtoolbox_reset_course_form_definition($mform) {
+    $mform->addElement('header', 'classroomtoolboxheader', get_string('modulenameplural', 'mod_classroomtoolbox'));
+    $mform->addElement('advcheckbox', 'reset_classroomtoolbox', get_string('resetscoreboards', 'mod_classroomtoolbox'));
+}
+
+/**
+ * The reset form defaults: the scoreboards and typed names are cleared.
+ *
+ * @param stdClass $course The course.
+ * @return array
+ */
+function classroomtoolbox_reset_course_form_defaults($course) {
+    return ['reset_classroomtoolbox' => 1];
+}
+
+/**
+ * Course reset: clear the scoreboards and the typed names of every toolbox in the course.
+ *
+ * @param stdClass $data The reset form data (courseid, reset_classroomtoolbox).
+ * @return array Status rows for the reset report.
+ */
+function classroomtoolbox_reset_userdata($data) {
+    global $DB;
+
+    if (empty($data->reset_classroomtoolbox)) {
+        return [];
+    }
+    $DB->delete_records_select(
+        'classroomtoolbox_scores',
+        'toolboxid IN (SELECT id FROM {classroomtoolbox} WHERE course = ?)',
+        [$data->courseid]
+    );
+    $DB->set_field('classroomtoolbox', 'names', '', ['course' => $data->courseid]);
+    return [[
+        'component' => get_string('modulenameplural', 'mod_classroomtoolbox'),
+        'item' => get_string('resetdone', 'mod_classroomtoolbox'),
+        'error' => false,
+    ]];
+}
+
+/**
  * Split the manually typed names into a clean list.
  *
  * @param string $text One name per line.

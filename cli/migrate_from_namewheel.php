@@ -66,7 +66,11 @@ foreach ($cms as $cm) {
         cli_writeln("  cmid {$cm->id}: old record missing, skipped.");
         continue;
     }
-    cli_writeln("  cmid {$cm->id} (course {$cm->course}): \"{$old->name}\"");
+    $context = context_module::instance($cm->id);
+    $fs = get_file_storage();
+    // Everything stored under the old component in this activity's context (the intro images), directories excluded.
+    $oldfiles = $fs->get_area_files($context->id, 'mod_namewheel', false, 'id', false);
+    cli_writeln("  cmid {$cm->id} (course {$cm->course}): \"{$old->name}\", " . count($oldfiles) . ' file(s)');
     if ($dry) {
         continue;
     }
@@ -83,17 +87,18 @@ foreach ($cms as $cm) {
         'timemodified' => time(),
     ];
     $newid = $DB->insert_record('classroomtoolbox', $new);
+    // Moodle has no API that changes the type of a course module, and the cmid has to stay (place in the course,
+    // restrictions, completion), so this row is updated directly.
     $DB->update_record('course_modules', (object) ['id' => $cm->id, 'module' => $newmodule, 'instance' => $newid]);
     $DB->delete_records('namewheel', ['id' => $old->id]);
+    // The files belong to the old component. Move them through the File API (a raw update of files.component would
+    // leave a stale pathnamehash, and the files would not be found), inside the same transaction as the rest.
+    foreach ($oldfiles as $file) {
+        $fs->create_file_from_storedfile(['component' => 'mod_classroomtoolbox'], $file);
+        $file->delete();
+    }
     $transaction->allow_commit();
     $courses[$cm->course] = true;
-
-    // The activity's intro files belong to the old component; move them across.
-    $context = context_module::instance($cm->id);
-    $DB->set_field('files', 'component', 'mod_classroomtoolbox', [
-        'contextid' => $context->id,
-        'component' => 'mod_namewheel',
-    ]);
 }
 foreach (array_keys($courses) as $courseid) {
     rebuild_course_cache($courseid, true);

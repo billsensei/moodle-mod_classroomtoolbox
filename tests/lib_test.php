@@ -157,6 +157,33 @@ final class lib_test extends \advanced_testcase {
     }
 
     /**
+     * A course reset clears the scoreboards and typed names of that course only, and only when asked to.
+     */
+    public function test_reset_userdata(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $gen = self::getDataGenerator();
+        $course = $gen->create_course();
+        $other = $gen->create_course();
+        $mine = $gen->create_module('classroomtoolbox', ['course' => $course->id, 'tools' => 'scoreboard', 'names' => 'Visitor']);
+        $theirs = $gen->create_module('classroomtoolbox', ['course' => $other->id, 'tools' => 'scoreboard', 'names' => 'Guest']);
+        \mod_classroomtoolbox\local\scores::add($mine->id, ['Red']);
+        \mod_classroomtoolbox\local\scores::add($theirs->id, ['Blue']);
+
+        $this->assertSame(['reset_classroomtoolbox' => 1], classroomtoolbox_reset_course_form_defaults($course));
+        $this->assertSame([], classroomtoolbox_reset_userdata((object) ['courseid' => $course->id, 'reset_classroomtoolbox' => 0]));
+        $this->assertCount(1, \mod_classroomtoolbox\local\scores::get_all($mine->id), 'Not cleared unless asked');
+
+        $status = classroomtoolbox_reset_userdata((object) ['courseid' => $course->id, 'reset_classroomtoolbox' => 1]);
+        $this->assertCount(1, $status);
+        $this->assertFalse($status[0]['error']);
+        $this->assertCount(0, \mod_classroomtoolbox\local\scores::get_all($mine->id));
+        $this->assertSame('', $DB->get_field('classroomtoolbox', 'names', ['id' => $mine->id]));
+        $this->assertCount(1, \mod_classroomtoolbox\local\scores::get_all($theirs->id), 'Other courses are untouched');
+        $this->assertSame('Guest', $DB->get_field('classroomtoolbox', 'names', ['id' => $theirs->id]));
+    }
+
+    /**
      * Add, update and delete work and clean the scheme.
      */
     public function test_instance_crud(): void {

@@ -33,8 +33,10 @@ use mod_classroomtoolbox\local\scores;
  * text that teachers type or copy in, which can be the name of a real person: the optional list of extra names, and
  * the labels on the scoreboard (the "Add participants" button copies enrolled users' names there as plain text).
  * These are declared here so they show in the privacy registry. Because nothing ties them to an account, a request
- * or an erasure for one user cannot find them; deleting a scoreboard entry or the whole activity removes them, and
- * deleting all data in an activity context clears that activity's scoreboard and its list of extra names.
+ * or an erasure for one user cannot find them. They are cleared in other ways: deleting a scoreboard entry or the
+ * whole activity removes them, deleting all data in an activity context clears that activity's scoreboard and its
+ * list of extra names, a course reset clears both for every toolbox in the course (on by default), and a backup
+ * leaves them out unless it includes user data.
  *
  * @package    mod_classroomtoolbox
  * @copyright  2026 Bill <wrwjpn@gmail.com>

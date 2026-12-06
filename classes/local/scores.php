@@ -108,7 +108,7 @@ class scores {
         // One adder at a time per toolbox, so simultaneous requests cannot go past the size limit or add a name twice.
         $lock = \core\lock\lock_config::get_lock_factory('mod_classroomtoolbox')->get_lock('scores_' . $toolboxid, 10);
         if (!$lock) {
-            throw new \moodle_exception('locktimeout');
+            throw new \moodle_exception('scoreslocked', 'mod_classroomtoolbox');
         }
         try {
             return self::add_locked($toolboxid, $labels, $members);

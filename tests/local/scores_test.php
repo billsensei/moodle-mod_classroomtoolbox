@@ -223,4 +223,13 @@ final class scores_test extends \advanced_testcase {
         $this->assertSame('Crimson', $entry->label);
         $this->assertEquals(9, $entry->score);
     }
+
+    /**
+     * The message shown when the scoreboard lock cannot be taken exists in this plugin's language file.
+     *
+     * (The core string 'locktimeout' is not in the error component, where moodle_exception looks.)
+     */
+    public function test_lock_timeout_string_exists(): void {
+        $this->assertTrue(get_string_manager()->string_exists('scoreslocked', 'mod_classroomtoolbox'));
+    }
 }

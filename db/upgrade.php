@@ -122,8 +122,9 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
     if ($oldversion < 2026122011) {
         // The toolbox became a teacher-only tool. New sites no longer grant students the view capability, but
         // existing sites still have it granted to the student role, so take it away there. Teachers keep it.
+        // Only the site-level default is removed; overrides set in a category, course or activity are left alone.
         foreach (get_archetype_roles('student') as $role) {
-            unassign_capability('mod/classroomtoolbox:view', $role->id);
+            unassign_capability('mod/classroomtoolbox:view', $role->id, \context_system::instance());
         }
         upgrade_mod_savepoint(true, 2026122011, 'classroomtoolbox');
     }
@@ -280,6 +281,11 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
     if ($oldversion < 2026122039) {
         // Version 0.22.1 only changes how the tools follow the page's font and text size; there is no schema change.
         upgrade_mod_savepoint(true, 2026122039, 'classroomtoolbox');
+    }
+
+    if ($oldversion < 2026122040) {
+        // Version 0.22.2 only fixes the Name wheel migration script (cli/); there is no schema change.
+        upgrade_mod_savepoint(true, 2026122040, 'classroomtoolbox');
     }
 
     return true;
