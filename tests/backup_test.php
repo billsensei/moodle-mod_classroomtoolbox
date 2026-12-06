@@ -95,10 +95,75 @@ final class backup_test extends \advanced_testcase {
         $this->assertSame('wheel,timer', $copy->tools);
         $this->assertSame('0.5,2', $copy->timerpresets);
         $this->assertSame('first', $copy->nameformat);
+        // The scoreboard is user data, which duplicating an activity leaves out.
+        $this->assertSame([], \mod_classroomtoolbox\local\scores::get_all($copy->id));
+        $this->assertCount(2, \mod_classroomtoolbox\local\scores::get_all($wheel->id), 'The original keeps its own entries');
+    }
+
+    /**
+     * Back up an activity with the user data included and restore it into the same course.
+     *
+     * @param \stdClass $course The course.
+     * @param int $cmid Course module id.
+     */
+    private function copy_with_user_data(\stdClass $course, int $cmid): void {
+        global $CFG, $USER;
+        require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
+        require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
+
+        $bc = new \backup_controller(
+            \backup::TYPE_1ACTIVITY,
+            $cmid,
+            \backup::FORMAT_MOODLE,
+            \backup::INTERACTIVE_NO,
+            \backup::MODE_IMPORT,
+            $USER->id
+        );
+        $backupid = $bc->get_backupid();
+        $users = $bc->get_plan()->get_setting('users');
+        $users->set_status(\backup_setting::NOT_LOCKED);
+        $users->set_value(true);
+        $bc->execute_plan();
+        $bc->destroy();
+
+        $rc = new \restore_controller(
+            $backupid,
+            $course->id,
+            \backup::INTERACTIVE_NO,
+            \backup::MODE_IMPORT,
+            $USER->id,
+            \backup::TARGET_CURRENT_ADDING
+        );
+        $users = $rc->get_plan()->get_setting('users');
+        $users->set_status(\backup_setting::NOT_LOCKED);
+        $users->set_value(true);
+        $rc->execute_precheck();
+        $rc->execute_plan();
+        $rc->destroy();
+    }
+
+    /**
+     * A backup that includes user data carries the scoreboard across.
+     */
+    public function test_restore_with_user_data_keeps_the_scoreboard(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = self::getDataGenerator()->create_course();
+        $wheel = self::getDataGenerator()->create_module('classroomtoolbox', ['course' => $course->id, 'tools' => 'scoreboard']);
+        \mod_classroomtoolbox\local\scores::add($wheel->id, ['Red', 'Blue']);
+        $first = \mod_classroomtoolbox\local\scores::get_all($wheel->id)[0];
+        \mod_classroomtoolbox\local\scores::update($wheel->id, $first['id'], $first['label'], 7);
+        $cm = get_coursemodule_from_instance('classroomtoolbox', $wheel->id, $course->id);
+
+        $this->copy_with_user_data($course, $cm->id);
+        $records = $DB->get_records('classroomtoolbox', ['course' => $course->id], 'id');
+        $this->assertCount(2, $records);
+        $copy = end($records);
+        $this->assertNotEquals($wheel->id, $copy->id);
         $copied = \mod_classroomtoolbox\local\scores::get_all($copy->id);
         $this->assertSame(['Red', 'Blue'], array_column($copied, 'label'));
         $this->assertSame([7, 0], array_column($copied, 'score'));
-        $this->assertCount(2, \mod_classroomtoolbox\local\scores::get_all($wheel->id), 'The original keeps its own entries');
     }
 
     /**
@@ -123,7 +188,7 @@ final class backup_test extends \advanced_testcase {
     }
 
     /**
-     * A backup with too many, repeated, empty or out-of-range scoreboard rows is restored within the usual limits.
+     * A backup (with user data) with too many, repeated, empty or out-of-range scoreboard rows is restored within the usual limits.
      */
     public function test_restore_limits_the_scoreboard(): void {
         global $DB;
@@ -147,7 +212,7 @@ final class backup_test extends \advanced_testcase {
         $DB->set_field('classroomtoolbox', 'nameformat', 'bogus', ['id' => $wheel->id]);
         $cm = get_coursemodule_from_instance('classroomtoolbox', $wheel->id, $course->id);
 
-        $this->duplicate_activity($course, $cm->id);
+        $this->copy_with_user_data($course, $cm->id);
         $records = $DB->get_records('classroomtoolbox', ['course' => $course->id], 'id');
         $copy = end($records);
         $this->assertNotEquals($wheel->id, $copy->id);

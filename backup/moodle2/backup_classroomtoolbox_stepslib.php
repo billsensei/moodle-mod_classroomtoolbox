@@ -51,20 +51,12 @@ class backup_classroomtoolbox_activity_structure_step extends backup_activity_st
         $classroomtoolbox->add_child($scores);
         $scores->add_child($score);
 
-        // The typed names and the scoreboard can hold the names of real students, so they are only backed up together
-        // with the user data.
-        $userinfo = $this->get_setting_value('userinfo');
-        if ($userinfo) {
-            $classroomtoolbox->set_source_table('classroomtoolbox', ['id' => backup::VAR_ACTIVITYID]);
+        $classroomtoolbox->set_source_table('classroomtoolbox', ['id' => backup::VAR_ACTIVITYID]);
+        // The scoreboard can hold the names of real students, so it is only backed up together with the user data.
+        // (Duplicating an activity does not include user data. The typed names list is a setting of the wheel, so it
+        // is always kept.)
+        if ($this->get_setting_value('userinfo')) {
             $score->set_source_table('classroomtoolbox_scores', ['toolboxid' => backup::VAR_PARENTID], 'sortorder ASC');
-        } else {
-            $classroomtoolbox->set_source_sql(
-                "SELECT id, name, intro, introformat, tools, timerpresets, usenrolled, nameformat, colorscheme,
-                        '' AS names, timemodified
-                   FROM {classroomtoolbox}
-                  WHERE id = ?",
-                [backup::VAR_ACTIVITYID]
-            );
         }
         $classroomtoolbox->annotate_files('mod_classroomtoolbox', 'intro', null);
         return $this->prepare_activity_structure($classroomtoolbox);

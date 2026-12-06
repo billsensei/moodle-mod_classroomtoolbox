@@ -288,5 +288,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122040, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122041) {
+        // Version 0.22.3 only changes what a backup includes and the order of two language strings; there is no schema change.
+        upgrade_mod_savepoint(true, 2026122041, 'classroomtoolbox');
+    }
+
     return true;
 }
