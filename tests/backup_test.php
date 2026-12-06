@@ -101,6 +101,22 @@ final class backup_test extends \advanced_testcase {
     }
 
     /**
+     * Turn on the user data in a backup or restore plan: the root "users" setting and the activity's own "userinfo"
+     * setting, which the activity's backup step reads.
+     *
+     * @param \base_plan $plan The plan of the backup or restore controller.
+     */
+    private function include_user_data(\base_plan $plan): void {
+        foreach ($plan->get_settings() as $setting) {
+            $name = $setting->get_name();
+            if ($name === 'users' || str_ends_with($name, '_userinfo')) {
+                $setting->set_status(\backup_setting::NOT_LOCKED);
+                $setting->set_value(true);
+            }
+        }
+    }
+
+    /**
      * Back up an activity with the user data included and restore it into the same course.
      *
      * @param \stdClass $course The course.
@@ -120,9 +136,7 @@ final class backup_test extends \advanced_testcase {
             $USER->id
         );
         $backupid = $bc->get_backupid();
-        $users = $bc->get_plan()->get_setting('users');
-        $users->set_status(\backup_setting::NOT_LOCKED);
-        $users->set_value(true);
+        $this->include_user_data($bc->get_plan());
         $bc->execute_plan();
         $bc->destroy();
 
@@ -134,9 +148,7 @@ final class backup_test extends \advanced_testcase {
             $USER->id,
             \backup::TARGET_CURRENT_ADDING
         );
-        $users = $rc->get_plan()->get_setting('users');
-        $users->set_status(\backup_setting::NOT_LOCKED);
-        $users->set_value(true);
+        $this->include_user_data($rc->get_plan());
         $rc->execute_precheck();
         $rc->execute_plan();
         $rc->destroy();
