@@ -16,7 +16,7 @@ Feature: Switch between the classroom tools
       | teacher1 | C1     | editingteacher |
     And the following "activities" exist:
       | activity         | name    | course | idnumber | tools                                           |
-      | classroomtoolbox | Toolbox | C1     | tb1      | wheel,groups,stopwatch,timer,sequence,counter,scoreboard |
+      | classroomtoolbox | Toolbox | C1     | tb1      | wheel,groups,stopwatch,timer,sequence,counter,scoreboard,poll |
 
   Scenario: Every tool has a tab and only one shows at a time
     Given I am on the "Toolbox" "classroomtoolbox activity" page logged in as teacher1

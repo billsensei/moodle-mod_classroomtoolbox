@@ -241,6 +241,7 @@ function classroomtoolbox_delete_instance($id) {
         return false;
     }
     \mod_classroomtoolbox\local\scores::delete_all($id);
+    \mod_classroomtoolbox\local\polls::delete($id);
     $DB->delete_records('classroomtoolbox', ['id' => $id]);
     return true;
 }
@@ -268,7 +269,7 @@ function classroomtoolbox_reset_course_form_defaults($course) {
 }
 
 /**
- * Course reset: clear the scoreboards and the typed names of every toolbox in the course.
+ * Course reset: clear the scoreboards, polls and typed names of every toolbox in the course.
  *
  * @param stdClass $data The reset form data (courseid, reset_classroomtoolbox).
  * @return array Status rows for the reset report.
@@ -281,6 +282,11 @@ function classroomtoolbox_reset_userdata($data) {
     }
     $DB->delete_records_select(
         'classroomtoolbox_scores',
+        'toolboxid IN (SELECT id FROM {classroomtoolbox} WHERE course = ?)',
+        [$data->courseid]
+    );
+    $DB->delete_records_select(
+        'classroomtoolbox_polls',
         'toolboxid IN (SELECT id FROM {classroomtoolbox} WHERE course = ?)',
         [$data->courseid]
     );

@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Web services (AJAX only) for the Classroom Toolbox scoreboard.
+ * Web services (AJAX only) for the Classroom Toolbox scoreboard and poll.
  *
  * @package    mod_classroomtoolbox
  * @copyright  2026 Bill <wrwjpn@gmail.com>
@@ -75,5 +75,35 @@ $functions = [
         'type' => 'write',
         'ajax' => true,
         'capabilities' => 'mod/classroomtoolbox:managescores',
+    ],
+    'mod_classroomtoolbox_get_poll' => [
+        'classname' => 'mod_classroomtoolbox\external\get_poll',
+        'description' => 'Read the state of the poll.',
+        'type' => 'read',
+        'ajax' => true,
+        // Asked every few seconds while votes come in; do not hold the PHP session lock.
+        'readonlysession' => true,
+        'capabilities' => 'mod/classroomtoolbox:view',
+    ],
+    'mod_classroomtoolbox_start_poll' => [
+        'classname' => 'mod_classroomtoolbox\external\start_poll',
+        'description' => 'Start a new anonymous poll.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'mod/classroomtoolbox:managepoll',
+    ],
+    'mod_classroomtoolbox_close_poll' => [
+        'classname' => 'mod_classroomtoolbox\external\close_poll',
+        'description' => 'Close the poll and give the results.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'mod/classroomtoolbox:managepoll',
+    ],
+    'mod_classroomtoolbox_delete_poll' => [
+        'classname' => 'mod_classroomtoolbox\external\delete_poll',
+        'description' => 'Remove the poll and its results.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'mod/classroomtoolbox:managepoll',
     ],
 ];

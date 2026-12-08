@@ -24,6 +24,7 @@ use core_privacy\local\request\contextlist;
 use core_privacy\local\request\core_userlist_provider;
 use core_privacy\local\request\plugin\provider as request_provider;
 use core_privacy\local\request\userlist;
+use mod_classroomtoolbox\local\polls;
 use mod_classroomtoolbox\local\scores;
 
 /**
@@ -37,6 +38,9 @@ use mod_classroomtoolbox\local\scores;
  * whole activity removes them, deleting all data in an activity context clears that activity's scoreboard and its
  * list of extra names, and a course reset clears both for every toolbox in the course (on by default). A backup
  * leaves the scoreboard out unless it includes user data; the extra names are a setting of the wheel and are kept.
+ *
+ * Anonymous polls store the teacher's question and a total per choice, never who voted. They are removed by the same
+ * deletions and course reset as the scoreboard, and are only backed up with user data.
  *
  * @package    mod_classroomtoolbox
  * @copyright  2026 Bill <wrwjpn@gmail.com>
@@ -53,6 +57,15 @@ class provider implements core_userlist_provider, metadata_provider, request_pro
             'members' => 'privacy:metadata:classroomtoolbox_scores:members',
             'score' => 'privacy:metadata:classroomtoolbox_scores:score',
         ], 'privacy:metadata:classroomtoolbox_scores');
+        $collection->add_database_table('classroomtoolbox_polls', [
+            'question' => 'privacy:metadata:classroomtoolbox_polls:question',
+            'choice1' => 'privacy:metadata:classroomtoolbox_polls:choice',
+            'choice2' => 'privacy:metadata:classroomtoolbox_polls:choice',
+            'choice3' => 'privacy:metadata:classroomtoolbox_polls:choice',
+            'votes1' => 'privacy:metadata:classroomtoolbox_polls:votes',
+            'votes2' => 'privacy:metadata:classroomtoolbox_polls:votes',
+            'votes3' => 'privacy:metadata:classroomtoolbox_polls:votes',
+        ], 'privacy:metadata:classroomtoolbox_polls');
         return $collection;
     }
 
@@ -82,6 +95,7 @@ class provider implements core_userlist_provider, metadata_provider, request_pro
         $cm = get_coursemodule_from_id('classroomtoolbox', $context->instanceid);
         if ($cm) {
             scores::delete_all($cm->instance);
+            polls::delete($cm->instance);
             // The extra names can be real people's names too, so they go with the scoreboard.
             $DB->set_field('classroomtoolbox', 'names', '', ['id' => $cm->instance]);
         }

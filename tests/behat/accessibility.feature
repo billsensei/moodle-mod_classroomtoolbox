@@ -26,7 +26,7 @@ Feature: Accessibility checks (axe-core)
       | student1 | GA    |
     And the following "activities" exist:
       | activity         | name    | course | idnumber | tools                                           | groupmode |
-      | classroomtoolbox | Toolbox | C1     | tb1      | wheel,groups,stopwatch,timer,sequence,counter,scoreboard | 2         |
+      | classroomtoolbox | Toolbox | C1     | tb1      | wheel,groups,stopwatch,timer,sequence,counter,scoreboard,poll | 2         |
     And the scoreboard of "Toolbox" has these entries:
       | label     | score |
       | Team Red  | 12    |
@@ -91,3 +91,26 @@ Feature: Accessibility checks (axe-core)
     Given I am on the "Toolbox" "classroomtoolbox activity" page logged in as teacher1
     When I click on "Scoreboard" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
     Then the "[data-region='toolbox']" "css_element" should meet accessibility standards with "best-practice" extra tests
+
+  Scenario: Poll tab with the form, the QR code and each results view
+    Given I am on the "Toolbox" "classroomtoolbox activity" page logged in as teacher1
+    When I click on "Poll" "button" in the "[data-region='toolbox'] [role='tablist']" "css_element"
+    Then the "[data-region='toolbox']" "css_element" should meet accessibility standards with "best-practice" extra tests
+    And I set the field "Question" to "Tea or coffee?"
+    And I set the field "Choice A" to "Tea"
+    And I set the field "Choice B" to "Coffee"
+    And I press "Start poll"
+    And the "[data-region='toolbox']" "css_element" should meet accessibility standards with "best-practice" extra tests
+    And the poll of "Toolbox" receives a vote for choice "1"
+    And the poll of "Toolbox" receives a vote for choice "2"
+    And I press "Close poll and show results"
+    And the "[data-region='toolbox']" "css_element" should meet accessibility standards with "best-practice" extra tests
+    And I press "Numbers"
+    And the "[data-region='toolbox']" "css_element" should meet accessibility standards with "best-practice" extra tests
+    And I press "Pie chart"
+    And the "[data-region='toolbox']" "css_element" should meet accessibility standards with "best-practice" extra tests
+
+  Scenario: Voting page
+    Given the poll of "Toolbox" asks "Tea or coffee?" with choices "Tea, Coffee"
+    When I open the poll voting page of "Toolbox"
+    Then the page should meet accessibility standards with "best-practice" extra tests

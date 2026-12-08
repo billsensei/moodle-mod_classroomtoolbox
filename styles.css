@@ -119,7 +119,8 @@
 .mod_classroomtoolbox-full [data-region="groups"],
 .mod_classroomtoolbox-full [data-region="timer"],
 .mod_classroomtoolbox-full [data-region="counter"],
-.mod_classroomtoolbox-full [data-region="scoreboard"] {
+.mod_classroomtoolbox-full [data-region="scoreboard"],
+.mod_classroomtoolbox-full [data-region="poll"] {
     width: 100%;
 }
 
@@ -840,4 +841,159 @@ span.mod_classroomtoolbox-score-label {
 .mod_classroomtoolbox-score-controls .btn:active {
     transform: translateY(0.15em);
     box-shadow: 0 0.05em 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Poll: the question, then the QR code while voting or the results afterwards. */
+.mod_classroomtoolbox-poll-form {
+    max-width: 36rem;
+}
+
+.mod_classroomtoolbox-poll-question {
+    font-size: 2rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.mod_classroomtoolbox-poll-choices,
+.mod_classroomtoolbox-poll-numbers,
+.mod_classroomtoolbox-poll-bars,
+.mod_classroomtoolbox-poll-legend {
+    padding: 0;
+    list-style: none;
+}
+
+.mod_classroomtoolbox-poll-choices,
+.mod_classroomtoolbox-poll-numbers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.mod_classroomtoolbox-poll-choices li {
+    padding: 0.4em 1em;
+    border-radius: 0.5em;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+/* The QR code needs a white margin around it to be read, in light and dark themes. */
+.mod_classroomtoolbox-poll-qr {
+    width: 18rem;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 1rem;
+    border: 1px solid #dee2e6;
+    background: #fff;
+}
+
+.mod_classroomtoolbox-poll-total {
+    font-size: 1.5rem;
+}
+
+.mod_classroomtoolbox-poll-block {
+    flex: 1 1 12rem;
+    max-width: 20rem;
+    padding: 1rem;
+    border-radius: 1em;
+    overflow-wrap: anywhere;
+}
+
+.mod_classroomtoolbox-poll-blockseen {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    font-size: 1.25rem;
+}
+
+.mod_classroomtoolbox-poll-count {
+    margin-top: auto;
+    font-size: 5rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.mod_classroomtoolbox-poll-bars {
+    max-width: 48rem;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.mod_classroomtoolbox-poll-barlabel {
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.mod_classroomtoolbox-poll-track {
+    height: 2.5rem;
+    margin-bottom: 1rem;
+    border-left: 2px solid currentcolor;
+}
+
+.mod_classroomtoolbox-poll-bar {
+    height: 100%;
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.mod_classroomtoolbox-poll-piewrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.mod_classroomtoolbox-poll-pie {
+    width: 18rem;
+    max-width: 100%;
+}
+
+.mod_classroomtoolbox-poll-legend {
+    margin: 0;
+    font-size: 1.25rem;
+    text-align: left;
+}
+
+.mod_classroomtoolbox-poll-legend li {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    gap: 0.5rem;
+}
+
+.mod_classroomtoolbox-poll-swatch {
+    flex: 0 0 auto;
+    width: 1.75em;
+    border-radius: 0.3em;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Full screen: the QR code and the pie are as large as the screen allows, so the back row can scan and read. */
+.mod_classroomtoolbox-full .mod_classroomtoolbox-poll-form {
+    margin-inline: auto;
+}
+
+/* stylelint-disable csstree/validator -- min() is valid CSS; the linter does not know it. */
+.mod_classroomtoolbox-full .mod_classroomtoolbox-poll-question {
+    margin-bottom: 1vh;
+    font-size: min(5vh, 4vw);
+    line-height: 1.2;
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-poll-qr {
+    width: min(42vh, 80vw);
+}
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-poll-pie {
+    width: min(50vh, 50vw);
+}
+/* stylelint-enable csstree/validator */
+
+.mod_classroomtoolbox-full .mod_classroomtoolbox-poll-choices {
+    margin-bottom: 0.5rem;
+}
+
+.mod_classroomtoolbox-full [data-region="poll-open"] p {
+    margin-bottom: 0.25rem;
 }

@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(sequence::class)]
 #[CoversClass(counter::class)]
 #[CoversClass(scoreboard::class)]
+#[CoversClass(poll::class)]
 /**
  * Tests that every tool renders.
  *
@@ -49,6 +50,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @covers \mod_classroomtoolbox\local\tools\sequence
  * @covers \mod_classroomtoolbox\local\tools\counter
  * @covers \mod_classroomtoolbox\local\tools\scoreboard
+ * @covers \mod_classroomtoolbox\local\tools\poll
  */
 final class tools_test extends \advanced_testcase {
     /**
@@ -80,6 +82,7 @@ final class tools_test extends \advanced_testcase {
             'sequence' => 'data-region="seq-stage"',
             'counter' => 'data-region="counter-list"',
             'scoreboard' => 'data-region="score-list"',
+            'poll' => 'data-region="poll-open"',
         ];
         $tools = \mod_classroomtoolbox\local\toolbox::enabled($row);
         $this->assertSame(array_keys($expected), array_keys($tools));

@@ -50,6 +50,15 @@ class backup_classroomtoolbox_activity_structure_step extends backup_activity_st
         );
         $classroomtoolbox->add_child($scores);
         $scores->add_child($score);
+        $polls = new backup_nested_element('polls');
+        // The voting link is left out: a restored poll is closed and gets a new one.
+        $poll = new backup_nested_element(
+            'poll',
+            ['id'],
+            ['question', 'choice1', 'choice2', 'choice3', 'votes1', 'votes2', 'votes3', 'timeopened']
+        );
+        $classroomtoolbox->add_child($polls);
+        $polls->add_child($poll);
 
         $classroomtoolbox->set_source_table('classroomtoolbox', ['id' => backup::VAR_ACTIVITYID]);
         // The scoreboard can hold the names of real students, so it is only backed up together with the user data.
@@ -57,6 +66,7 @@ class backup_classroomtoolbox_activity_structure_step extends backup_activity_st
         // is always kept.)
         if ($this->get_setting_value('userinfo')) {
             $score->set_source_table('classroomtoolbox_scores', ['toolboxid' => backup::VAR_PARENTID], 'sortorder ASC');
+            $poll->set_source_table('classroomtoolbox_polls', ['toolboxid' => backup::VAR_PARENTID]);
         }
         $classroomtoolbox->annotate_files('mod_classroomtoolbox', 'intro', null);
         return $this->prepare_activity_structure($classroomtoolbox);

@@ -57,6 +57,70 @@ class behat_mod_classroomtoolbox extends behat_base {
     }
 
     /**
+     * Start a poll in a toolbox.
+     *
+     * @Given /^the poll of "(?P<name>[^"]*)" asks "(?P<question>[^"]*)" with choices "(?P<choices>[^"]*)"$/
+     * @param string $name Activity name.
+     * @param string $question The question.
+     * @param string $choices Comma-separated choices.
+     */
+    public function the_poll_asks(string $name, string $question, string $choices): void {
+        global $DB;
+
+        $id = $DB->get_field('classroomtoolbox', 'id', ['name' => $name], MUST_EXIST);
+        \mod_classroomtoolbox\local\polls::start($id, $question, explode(', ', $choices));
+    }
+
+    /**
+     * Count a vote, as if another phone had sent it.
+     *
+     * @When /^the poll of "(?P<name>[^"]*)" receives a vote for choice "(?P<choice>\d)"$/
+     * @param string $name Activity name.
+     * @param string $choice 1, 2 or 3.
+     */
+    public function the_poll_receives_a_vote(string $name, string $choice): void {
+        global $DB;
+
+        $id = $DB->get_field('classroomtoolbox', 'id', ['name' => $name], MUST_EXIST);
+        \mod_classroomtoolbox\local\polls::vote(\mod_classroomtoolbox\local\polls::get($id), (int) $choice);
+    }
+
+    /**
+     * Go where the QR code of the current poll leads.
+     *
+     * @When /^I open the poll voting page of "(?P<name>[^"]*)"$/
+     * @param string $name Activity name.
+     */
+    public function i_open_the_poll_voting_page(string $name): void {
+        global $DB;
+
+        $id = $DB->get_field('classroomtoolbox', 'id', ['name' => $name], MUST_EXIST);
+        $token = \mod_classroomtoolbox\local\polls::get($id)->token;
+        $this->execute('behat_general::i_visit', ['/mod/classroomtoolbox/vote.php?t=' . $token]);
+    }
+
+    /**
+     * Note the picture of the QR code as it is now.
+     *
+     * @When I remember the QR code on the screen
+     */
+    public function i_remember_the_qr_code(): void {
+        $this->wait_for_pending_js();
+        $this->execute_script('window.mctQr = document.querySelector(\'[data-region="poll-qr"]\').src;');
+    }
+
+    /**
+     * Check that the QR code is the very same picture as when it was noted.
+     *
+     * @Then the QR code on the screen should not have changed
+     */
+    public function the_qr_code_should_not_have_changed(): void {
+        if (!$this->evaluate_script('window.mctQr === document.querySelector(\'[data-region="poll-qr"]\').src')) {
+            throw new ExpectationException('The QR code was redrawn', $this->getSession());
+        }
+    }
+
+    /**
      * Check the order of the entries on the board, top first.
      *
      * @Then /^the scoreboard order should be "(?P<order>(?:[^"]|\\")*)"$/

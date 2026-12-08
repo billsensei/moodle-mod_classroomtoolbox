@@ -57,6 +57,18 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
+    // Start, close and remove anonymous polls.
+    'mod/classroomtoolbox:managepoll' => [
+        // The question is shown to the class, and to anyone given the voting link.
+        'riskbitmask' => RISK_SPAM,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_MODULE,
+        'archetypes' => [
+            'teacher' => CAP_ALLOW,
+            'editingteacher' => CAP_ALLOW,
+            'manager' => CAP_ALLOW,
+        ],
+    ],
     // Users holding this capability appear as names on the wheel.
     'mod/classroomtoolbox:appear' => [
         'captype' => 'read',

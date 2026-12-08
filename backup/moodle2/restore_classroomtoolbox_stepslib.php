@@ -45,6 +45,7 @@ class restore_classroomtoolbox_activity_structure_step extends restore_activity_
         return $this->prepare_activity_structure([
             new restore_path_element('classroomtoolbox', '/activity/classroomtoolbox'),
             new restore_path_element('classroomtoolbox_score', '/activity/classroomtoolbox/scores/score'),
+            new restore_path_element('classroomtoolbox_poll', '/activity/classroomtoolbox/polls/poll'),
         ]);
     }
 
@@ -95,6 +96,32 @@ class restore_classroomtoolbox_activity_structure_step extends restore_activity_
             && !in_array(\core_text::strtolower($data->label), $taken, true)
         ) {
             $DB->insert_record('classroomtoolbox_scores', $data);
+        }
+    }
+
+    /**
+     * Restore the poll, closed.
+     *
+     * @param array $data Row data.
+     */
+    protected function process_classroomtoolbox_poll($data) {
+        global $DB;
+
+        $data = (object) $data;
+        unset($data->id);
+        $polls = \mod_classroomtoolbox\local\polls::class;
+        $data->toolboxid = $this->get_new_parentid('classroomtoolbox');
+        $data->question = $polls::clean((string) $data->question, $polls::MAX_QUESTION);
+        foreach ([1, 2, 3] as $number) {
+            $data->{'choice' . $number} = $polls::clean((string) ($data->{'choice' . $number} ?? ''), $polls::MAX_CHOICE);
+            $data->{'votes' . $number} = max(0, min($polls::MAX_VOTES, (int) ($data->{'votes' . $number} ?? 0)));
+        }
+        $data->token = random_string(20);
+        $data->isopen = 0;
+        $data->timeopened = (int) $data->timeopened;
+        $usable = $data->question !== '' && $data->choice1 !== '' && $data->choice2 !== '';
+        if ($usable && !$polls::get($data->toolboxid)) {
+            $DB->insert_record('classroomtoolbox_polls', $data);
         }
     }
 

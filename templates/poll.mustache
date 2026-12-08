@@ -1,0 +1,94 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_classroomtoolbox/poll
+
+    The anonymous poll tool. The mod_classroomtoolbox/poll AMD module shows one of three parts: the form for a new
+    question, the QR code while the poll is open, or the results after it is closed.
+
+    Context variables required for this template:
+    * uniqid - unique string used for element ids
+    * canmanage - whether the viewer may start and close polls
+    * maxquestion - longest question
+    * maxchoice - longest choice
+    * config - the tool's data as a JSON string, read by the AMD module
+
+    Example context (json):
+    {
+        "uniqid": "abc123",
+        "canmanage": true,
+        "maxquestion": 255,
+        "maxchoice": 100,
+        "config": "{}"
+    }
+}}
+<div class="mod_classroomtoolbox-poll" data-region="poll" data-config="{{config}}">
+    <h2 class="visually-hidden">{{#str}} tool_poll, mod_classroomtoolbox {{/str}}</h2>
+    <div data-region="poll-setup" hidden>
+        {{#canmanage}}
+        <form class="mod_classroomtoolbox-poll-form" data-region="poll-form">
+            <div class="mb-3">
+                <label class="form-label mb-0" for="poll-question-{{uniqid}}">{{#str}} poll_question, mod_classroomtoolbox {{/str}}</label>
+                <input type="text" class="form-control form-control-lg" id="poll-question-{{uniqid}}" maxlength="{{maxquestion}}" data-region="poll-question-input" required>
+            </div>
+            <div class="mb-2">
+                <label class="form-label mb-0" for="poll-choice1-{{uniqid}}">{{#str}} poll_choice1, mod_classroomtoolbox {{/str}}</label>
+                <input type="text" class="form-control" id="poll-choice1-{{uniqid}}" maxlength="{{maxchoice}}" data-region="poll-choice" required>
+            </div>
+            <div class="mb-2">
+                <label class="form-label mb-0" for="poll-choice2-{{uniqid}}">{{#str}} poll_choice2, mod_classroomtoolbox {{/str}}</label>
+                <input type="text" class="form-control" id="poll-choice2-{{uniqid}}" maxlength="{{maxchoice}}" data-region="poll-choice" required>
+            </div>
+            <div class="mb-2">
+                <label class="form-label mb-0" for="poll-choice3-{{uniqid}}">{{#str}} poll_choice3, mod_classroomtoolbox {{/str}}</label>
+                <input type="text" class="form-control" id="poll-choice3-{{uniqid}}" maxlength="{{maxchoice}}" data-region="poll-choice">
+            </div>
+            <p class="small text-muted">{{#str}} poll_setuphelp, mod_classroomtoolbox {{/str}}</p>
+            <button type="submit" class="btn btn-primary btn-lg">{{#str}} poll_start, mod_classroomtoolbox {{/str}}</button>
+        </form>
+        {{/canmanage}}
+        {{^canmanage}}
+        <p>{{#str}} poll_none, mod_classroomtoolbox {{/str}}</p>
+        {{/canmanage}}
+    </div>
+    <div class="text-center" data-region="poll-live" hidden>
+        <p class="mod_classroomtoolbox-poll-question" data-region="poll-question"></p>
+        <div data-region="poll-open" hidden>
+            <ul class="mod_classroomtoolbox-poll-choices" data-region="poll-choices"></ul>
+            <p class="mb-2">{{#str}} poll_scan, mod_classroomtoolbox {{/str}}</p>
+            <img class="mod_classroomtoolbox-poll-qr" data-region="poll-qr" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="{{#str}} poll_qralt, mod_classroomtoolbox {{/str}}">
+            <p class="small mt-2"><a href="#" data-region="poll-url" target="_blank" rel="noopener"></a></p>
+            <p class="mod_classroomtoolbox-poll-total" data-region="poll-total"></p>
+            {{#canmanage}}
+            <button type="button" class="btn btn-primary btn-lg" data-action="poll-close">{{#str}} poll_close, mod_classroomtoolbox {{/str}}</button>
+            {{/canmanage}}
+        </div>
+        <div data-region="poll-closed" hidden>
+            <div class="btn-group mb-3" role="group" aria-label="{{#str}} poll_view, mod_classroomtoolbox {{/str}}">
+                <button type="button" class="btn btn-outline-secondary" data-action="poll-view" data-view="numbers">{{#str}} poll_view_numbers, mod_classroomtoolbox {{/str}}</button>
+                <button type="button" class="btn btn-outline-secondary" data-action="poll-view" data-view="bar">{{#str}} poll_view_bar, mod_classroomtoolbox {{/str}}</button>
+                <button type="button" class="btn btn-outline-secondary" data-action="poll-view" data-view="pie">{{#str}} poll_view_pie, mod_classroomtoolbox {{/str}}</button>
+            </div>
+            <div data-region="poll-results"></div>
+            <p class="mod_classroomtoolbox-poll-total mt-3" data-region="poll-finaltotal"></p>
+            {{#canmanage}}
+            <button type="button" class="btn btn-secondary" data-action="poll-new">{{#str}} poll_newquestion, mod_classroomtoolbox {{/str}}</button>
+            {{/canmanage}}
+        </div>
+    </div>
+    <div class="visually-hidden" role="status" aria-live="polite" data-region="poll-announce"></div>
+</div>

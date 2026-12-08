@@ -52,7 +52,7 @@ final class provider_test extends provider_testcase {
         foreach ($collection->get_collection() as $item) {
             $items[$item->get_name()] = $item;
         }
-        $this->assertSame(['classroomtoolbox', 'classroomtoolbox_scores'], array_keys($items));
+        $this->assertSame(['classroomtoolbox', 'classroomtoolbox_scores', 'classroomtoolbox_polls'], array_keys($items));
         $this->assertSame(['names'], array_keys($items['classroomtoolbox']->get_privacy_fields()));
         $this->assertSame(['label', 'members', 'score'], array_keys($items['classroomtoolbox_scores']->get_privacy_fields()));
         foreach ($items as $item) {
@@ -68,7 +68,7 @@ final class provider_test extends provider_testcase {
      */
     public function test_tables_have_no_user_columns(): void {
         global $DB;
-        foreach (['classroomtoolbox', 'classroomtoolbox_scores'] as $table) {
+        foreach (['classroomtoolbox', 'classroomtoolbox_scores', 'classroomtoolbox_polls'] as $table) {
             $columns = array_keys($DB->get_columns($table));
             $this->assertNotContains('userid', $columns, $table);
             $this->assertNotContains('usermodified', $columns, $table);

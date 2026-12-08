@@ -1,6 +1,11 @@
 This files describes API changes in /mod/classroomtoolbox/*,
 information provided here is intended especially for developers.
 
+=== 0.23.0 ===
+* New tool id "poll", table classroomtoolbox_polls, capability mod/classroomtoolbox:managepoll, event poll_changed and web
+  services mod_classroomtoolbox_get_poll, _start_poll, _close_poll and _delete_poll.
+* vote.php is reachable without logging in (NO_MOODLE_COOKIES); access is controlled by the random token in its address.
+
 === 0.22.1 ===
 * The wheel canvas text uses the computed font-family of the canvas (the page's font) and the page's base font size, and is
   drawn again on document.fonts loading events and when the class or style of html or body, or the children of head, change.

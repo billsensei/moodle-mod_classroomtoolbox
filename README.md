@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/billsensei/moodle-mod_classroomtoolbox/actions/workflows/ci.yml/badge.svg)](https://github.com/billsensei/moodle-mod_classroomtoolbox/actions/workflows/ci.yml)
 
-A Moodle activity with classroom tools shown as tabs, **for the teacher to use on the classroom screen**. Teachers add it once and switch on the tools they want. Students cannot open it, and it does not appear for them on the course page.
+A Moodle activity with classroom tools shown as tabs, **for the teacher to use on the classroom screen**. Teachers add it once and switch on the tools they want. Students cannot open it, and it does not appear for them on the course page. The one thing students can reach is the voting page of a poll the teacher has started.
 
 ![The Name wheel tool: a colourful wheel of student names with the names list beside it](docs/screenshot.png)
 
@@ -19,8 +19,17 @@ Each tool is a tab. Teachers choose which tools are on in the activity settings 
 | **Sequence timer** | A timer made of segments, each with a label, a colour and a sound at its end, for example three speakers of two minutes and a "Change groups!" break. Ready-made sequences, a running order, a progress bar and keys. |
 | **Counter** | Up to eight named counters with plus, minus and reset. |
 | **Scoreboard** | Teams or names with points, ranked live; the teacher shows it to the class. |
+| **Poll** | An anonymous question with two or three choices; students vote from a QR code without logging in. |
 
 ![Two wheels side by side, with the names split between them](docs/two-wheels.png)
+
+### Poll
+
+- Type a question and two or three choices, then **Start poll**. Students scan the QR code (or type the address under it) and tap a choice. They do not log in, and the first tap is final.
+- While the poll is open the screen shows only how many votes have arrived. **Close poll and show results** shows **Numbers**, a **Bar chart** or a **Pie chart**. A closed poll cannot be reopened.
+- **What is stored:** the question, the choices and a total for each choice. No names, no record of each vote, no addresses or times of voting. The web server's access logs are outside the plugin and record addresses and times as for any page.
+- **What it cannot stop:** a cookie prevents a second vote from the same browser, but a private window or another device can vote again, and anyone given the address can vote while the poll is open (at most two hours, and 1000 votes). Compare the vote count with the number of students present. Do not use it for elections or grading.
+- Students' phones must be able to open your Moodle site's address.
 
 ### Name wheel
 

@@ -41,6 +41,7 @@ class toolbox {
             tools\sequence::class,
             tools\counter::class,
             tools\scoreboard::class,
+            tools\poll::class,
         ];
     }
 

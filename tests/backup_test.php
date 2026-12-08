@@ -179,6 +179,33 @@ final class backup_test extends \advanced_testcase {
     }
 
     /**
+     * With user data a poll comes across closed and with a new link; duplicating leaves it out.
+     */
+    public function test_restore_of_a_poll(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = self::getDataGenerator()->create_course();
+        $toolbox = self::getDataGenerator()->create_module('classroomtoolbox', ['course' => $course->id, 'tools' => 'poll']);
+        $polls = \mod_classroomtoolbox\local\polls::class;
+        $original = $polls::start($toolbox->id, 'Tea?', ['Yes', 'No']);
+        $polls::vote($original, 2);
+        $cm = get_coursemodule_from_instance('classroomtoolbox', $toolbox->id, $course->id);
+
+        $this->duplicate_activity($course, $cm->id);
+        $records = $DB->get_records('classroomtoolbox', ['course' => $course->id], 'id');
+        $this->assertNull($polls::get(end($records)->id));
+
+        $this->copy_with_user_data($course, $cm->id);
+        $records = $DB->get_records('classroomtoolbox', ['course' => $course->id], 'id');
+        $copy = $polls::get(end($records)->id);
+        $this->assertSame('Tea?', $copy->question);
+        $this->assertEquals([0, 1], [$copy->votes1, $copy->votes2]);
+        $this->assertEquals(0, $copy->isopen);
+        $this->assertNotSame($original->token, $copy->token);
+    }
+
+    /**
      * A backup whose names list is longer than the form allows is trimmed when restored.
      */
     public function test_restore_limits_the_names_list(): void {
