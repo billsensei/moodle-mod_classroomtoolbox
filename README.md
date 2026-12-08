@@ -30,6 +30,7 @@ Each tool is a tab. Teachers choose which tools are on in the activity settings 
 - **What is stored:** the question, the choices and a total for each choice. No names, no record of each vote, no addresses or times of voting. The web server's access logs are outside the plugin and record addresses and times as for any page.
 - **What it cannot stop:** a cookie prevents a second vote from the same browser, but a private window or another device can vote again, and anyone given the address can vote while the poll is open (at most two hours, and 1000 votes). Compare the vote count with the number of students present. Do not use it for elections or grading.
 - Students' phones must be able to open your Moodle site's address.
+- On PHP 8.4 with `opcache.jit=1235` the QR code cannot be drawn and only the address is shown; `opcache.jit=disable` restores it.
 
 ### Name wheel
 

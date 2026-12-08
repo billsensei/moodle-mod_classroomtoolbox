@@ -97,6 +97,7 @@ $string['poll_newconfirm'] = 'Remove this question and its results, and type a n
 $string['poll_newquestion'] = 'New question';
 $string['poll_newtitle'] = 'Remove this poll';
 $string['poll_none'] = 'There is no poll at the moment.';
+$string['poll_noqr'] = 'The QR code could not be drawn on this server. Students can type the address below.';
 $string['poll_qralt'] = 'QR code for the voting page. The address is written below it.';
 $string['poll_question'] = 'Question';
 $string['poll_scan'] = 'Scan to vote';

@@ -78,7 +78,8 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ matrix.extensions }}
-          ini-values: max_input_vars=5000
+          # The JIT compiler of PHP 8.4 breaks the QR library in Moodle, which the poll draws its code with.
+          ini-values: max_input_vars=5000, opcache.jit=disable
           # If you are not using code coverage, keep "none". Otherwise, use "pcov" (Moodle 3.10 and up) or "xdebug".
           coverage: none
 

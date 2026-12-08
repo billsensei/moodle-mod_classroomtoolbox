@@ -317,5 +317,10 @@ function xmldb_classroomtoolbox_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122042, 'classroomtoolbox');
     }
 
+    if ($oldversion < 2026122043) {
+        // Version 0.23.1 copes with a server that cannot draw the QR code; there is no schema change.
+        upgrade_mod_savepoint(true, 2026122043, 'classroomtoolbox');
+    }
+
     return true;
 }

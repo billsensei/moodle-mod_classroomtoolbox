@@ -190,6 +190,29 @@ class polls {
     }
 
     /**
+     * The QR code of an address, as an image for the page.
+     *
+     * The QR library in Moodle fails on some servers (PHP 8.4 with the JIT compiler set to 1235). Then there is no
+     * picture, rather than a broken one or an error: the screen still shows the address.
+     *
+     * @param string $url The address.
+     * @return string A data URI, or an empty string when the code could not be drawn.
+     */
+    public static function qr(string $url): string {
+        set_error_handler(function (int $severity, string $message): bool {
+            throw new \ErrorException($message, 0, $severity);
+        });
+        try {
+            $qrcode = new \core_qrcode($url);
+            return 'data:image/svg+xml;base64,' . base64_encode($qrcode->getBarcodeSVGcode(8, 8, 'black'));
+        } catch (\Throwable $e) {
+            return '';
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    /**
      * What the teacher's screen may know about the poll.
      *
      * While the poll is open only the number of votes is given, never how they are split: watching the split change as
@@ -220,8 +243,7 @@ class polls {
         if ($open) {
             $url = new \moodle_url('/mod/classroomtoolbox/vote.php', ['t' => $poll->token]);
             $state['url'] = $url->out(false);
-            $qrcode = new \core_qrcode($state['url']);
-            $state['qr'] = 'data:image/svg+xml;base64,' . base64_encode($qrcode->getBarcodeSVGcode(8, 8, 'black'));
+            $state['qr'] = self::qr($state['url']);
         }
         return $state;
     }

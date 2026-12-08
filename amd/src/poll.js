@@ -214,7 +214,12 @@ export const init = () => {
             colour(item, index);
             return item;
         }));
-        find('poll-qr').src = state.qr;
+        // Some servers cannot draw the code; then say so and leave the address to be typed.
+        find('poll-qr').hidden = !state.qr;
+        find('poll-noqr').hidden = !!state.qr;
+        if (state.qr) {
+            find('poll-qr').src = state.qr;
+        }
         find('poll-url').href = state.url;
         find('poll-url').textContent = state.url;
     };
@@ -239,7 +244,7 @@ export const init = () => {
         const was = state.status;
         // The server draws a different pattern for the same address each time. Keep the one on the screen, so that it
         // does not change while students are scanning it.
-        if (fresh.url && fresh.url === state.url) {
+        if (fresh.url && fresh.url === state.url && state.qr) {
             fresh.qr = state.qr;
         }
         // Redraw only on a change, so that the page does not flicker or lose the reader's place.
